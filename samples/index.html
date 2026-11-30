@@ -277,5 +277,51 @@ function render(){
 }
 render();
 </script>
+
+<script>
+/* リハーサル用コピー専用：選んだ見本を控えるスクリプト。
+   見本カードの「開く」「この見本で作る」を押したら、見本名を localStorage に
+   控え、上部にバナーを出す。アプリ（リハーサル）側の見本選び画面では、
+   控えた見本名が表示される。遷移そのものは妨げない。 */
+(function () {
+  var KEY = "rehearsal.samplePick.v1";
+  function banner(name) {
+    var b = document.getElementById("rehearsal-pick-banner");
+    if (!b) {
+      b = document.createElement("div");
+      b.id = "rehearsal-pick-banner";
+      b.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:9999;background:#122a5c;color:#fff;font-size:14px;line-height:1.5;padding:10px 14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.3);";
+      document.body.appendChild(b);
+    }
+    b.textContent = "見本を控えました：" + name + "。アプリ（リハーサル）のタブに戻ると、選んだ見本が表示されます。";
+  }
+  function current() {
+    try {
+      var r = localStorage.getItem(KEY);
+      return r ? JSON.parse(r) : null;
+    } catch (e) { return null; }
+  }
+  var p = current();
+  if (p && p.name) banner(p.name);
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    var a = t && t.closest ? t.closest("a.pv, a.cmake") : null;
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    var name = "";
+    var al = a.getAttribute("aria-label");
+    if (al) name = al.replace(/の見本を開く$/, "");
+    if (!name) {
+      var card = a.closest(".card");
+      var img = card ? card.querySelector("img") : null;
+      name = (img && img.getAttribute("alt")) || href;
+    }
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ file: href, name: name, at: new Date().toISOString() }));
+    } catch (e) {}
+    banner(name);
+  }, true);
+})();
+</script>
 </body>
 </html>
