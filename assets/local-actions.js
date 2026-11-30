@@ -12,6 +12,10 @@
  *   本番のサーバー保存の代わりとして、リハーサルでも保存・再開が効く形にした。
  * - submitApplication: 申込み送信も端末内に控えを残して受付時刻を返す
  *   （本番ではサーバー側の台帳へ記録される部分）。
+ * - 保存の失敗は成功として返さない（監査指摘 F-05 の修理）：saveSession と
+ *   submitApplication は、localStorage への保存で例外が起きたら握りつぶさず、
+ *   アクションのエラー応答（HTTP 500 + {error}）として返す。アプリ側は
+ *   送信失敗の表示（受付は完了していません）や保存の失敗扱いになる。
  */
 (function () {
   var PRICE_KEY = "rehearsal.priceConfig.v1";
@@ -56,6 +60,18 @@
     });
   }
 
+  function errorResponse(err) {
+    return new Response(
+      JSON.stringify({
+        error: String((err && err.message) || err || "action failed")
+      }),
+      {
+        status: 500,
+        headers: { "content-type": "application/json" }
+      }
+    );
+  }
+
   function handleAction(action, args) {
     args = args || {};
     switch (action) {
@@ -82,32 +98,33 @@
         return { session: s };
       }
       case "saveSession": {
-        try {
-          localStorage.setItem(
-            SESSION_PREFIX + String(args.deviceToken || ""),
-            JSON.stringify({
-              answersJson: args.answersJson,
-              currentLayer: args.currentLayer,
-              savedAt: new Date().toISOString()
-            })
-          );
-        } catch (e) {}
+        /* 保存に失敗した時は成功を返さない（F-05）。例外はそのまま投げ、
+           fetch の横取り側でエラー応答に変換する。 */
+        localStorage.setItem(
+          SESSION_PREFIX + String(args.deviceToken || ""),
+          JSON.stringify({
+            answersJson: args.answersJson,
+            currentLayer: args.currentLayer,
+            savedAt: new Date().toISOString()
+          })
+        );
         return { ok: true };
       }
       case "submitApplication": {
         /* 申込みの送信（決済確定後）。本番ではサーバーの台帳へ記録される。
-           リハーサルでは端末内に控えを残し、受付時刻を返す。 */
-        try {
-          var key = "rehearsal.applications.v1";
-          var list = JSON.parse(localStorage.getItem(key) || "[]");
-          list.push({
-            branch: args.branch,
-            summary: args.summary,
-            amount: args.amount,
-            receivedAt: new Date().toISOString()
-          });
-          localStorage.setItem(key, JSON.stringify(list));
-        } catch (e) {}
+           リハーサルでは端末内に控えを残し、受付時刻を返す。
+           控えを残せなかった時は成功を返さない（F-05）。例外はそのまま投げ、
+           fetch の横取り側でエラー応答に変換する。 */
+        var key = "rehearsal.applications.v1";
+        var list = JSON.parse(localStorage.getItem(key) || "[]");
+        if (!Array.isArray(list)) throw new Error("application store is broken");
+        list.push({
+          branch: args.branch,
+          summary: args.summary,
+          amount: args.amount,
+          receivedAt: new Date().toISOString()
+        });
+        localStorage.setItem(key, JSON.stringify(list));
         return { ok: true, receivedAt: new Date().toISOString() };
       }
       case "clearSession": {
@@ -136,7 +153,14 @@
         typeof init.body === "string"
       ) {
         var payload = JSON.parse(init.body);
-        var data = handleAction(payload.action, payload.args);
+        var data;
+        try {
+          data = handleAction(payload.action, payload.args);
+        } catch (err) {
+          /* 保存の失敗など、アクション側の失敗は成功として返さず、
+             エラー応答にする（F-05）。通常の fetch へは逃がさない。 */
+          return Promise.resolve(errorResponse(err));
+        }
         if (data !== null) return Promise.resolve(jsonResponse(data));
       }
     } catch (e) {
