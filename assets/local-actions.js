@@ -27,6 +27,8 @@
     webLayoutFrom: 20000,
     webFixPerTime: 3000,
     webDomainYearly: 5000,
+    webDomainSetup: 5000,
+    webDomainTransfer: 5000,
     webPageAdd: 10000,
     webPageFrom: 30000,
     appA: 50000,
