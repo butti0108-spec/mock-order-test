@@ -1,0 +1,129 @@
+/* リハーサル用コピー専用のローカル応答スクリプト（試作A本体には無い加工）。
+ *
+ * 試作Aはサーバー機能（./actions への POST）で料金定義の取得と流れの保存を行う。
+ * 静的公開では呼び出し先が無く、右パネルが「読み込んでいます…」のまま止まるため、
+ * ここで fetch を横取りし、同じ応答形式（{data: ...}）を端末内で返す。
+ *
+ * - getPriceConfig / updatePriceConfig: 料金定義をローカルに同梱。
+ *   金額は正本（label-audit-result-2026-11-27 の確定値、試作Aのサーバー側
+ *   スキーマ初期値・実DBの行とも一致を確認済み）。
+ *   updatePriceConfig の変更は localStorage に保存し、次回取得へ反映する。
+ * - getSession / saveSession / clearSession: 端末内（localStorage）に保存する。
+ *   本番のサーバー保存の代わりとして、リハーサルでも保存・再開が効く形にした。
+ */
+(function () {
+  var PRICE_KEY = "rehearsal.priceConfig.v1";
+  var SESSION_PREFIX = "rehearsal.flowSession.v1.";
+  var DEFAULTS = {
+    webPublish: 5000,
+    webSupport: 10000,
+    webSelfEdit: 50000,
+    webLayoutFrom: 20000,
+    webFixPerTime: 3000,
+    webDomainYearly: 5000,
+    webPageAdd: 10000,
+    webPageFrom: 30000,
+    appA: 50000,
+    appB: 80000,
+    appC: 100000,
+    appLinkOption: 50000,
+    reservationBase: 500000,
+    reservationMonthlyCap: 300
+  };
+
+  function loadConfig() {
+    var out = {};
+    var saved = null;
+    try {
+      var raw = localStorage.getItem(PRICE_KEY);
+      if (raw) saved = JSON.parse(raw);
+    } catch (e) {}
+    for (var k in DEFAULTS) {
+      out[k] =
+        saved && typeof saved[k] === "number" && isFinite(saved[k])
+          ? saved[k]
+          : DEFAULTS[k];
+    }
+    return out;
+  }
+
+  function jsonResponse(data) {
+    return new Response(JSON.stringify({ data: data }), {
+      status: 200,
+      headers: { "content-type": "application/json" }
+    });
+  }
+
+  function handleAction(action, args) {
+    args = args || {};
+    switch (action) {
+      case "getPriceConfig":
+        return { config: loadConfig() };
+      case "updatePriceConfig": {
+        var cfg = loadConfig();
+        for (var k in DEFAULTS) {
+          if (typeof args[k] === "number" && isFinite(args[k])) cfg[k] = args[k];
+        }
+        try {
+          localStorage.setItem(PRICE_KEY, JSON.stringify(cfg));
+        } catch (e) {}
+        return { config: cfg };
+      }
+      case "getSession": {
+        var s = null;
+        try {
+          var raw = localStorage.getItem(
+            SESSION_PREFIX + String(args.deviceToken || "")
+          );
+          if (raw) s = JSON.parse(raw);
+        } catch (e) {}
+        return { session: s };
+      }
+      case "saveSession": {
+        try {
+          localStorage.setItem(
+            SESSION_PREFIX + String(args.deviceToken || ""),
+            JSON.stringify({
+              answersJson: args.answersJson,
+              currentLayer: args.currentLayer,
+              savedAt: new Date().toISOString()
+            })
+          );
+        } catch (e) {}
+        return { ok: true };
+      }
+      case "clearSession": {
+        try {
+          localStorage.removeItem(
+            SESSION_PREFIX + String(args.deviceToken || "")
+          );
+        } catch (e) {}
+        return { ok: true };
+      }
+    }
+    return null;
+  }
+
+  var origFetch = window.fetch;
+  window.fetch = function (input, init) {
+    try {
+      var url =
+        typeof input === "string" ? input : (input && input.url) || "";
+      var method =
+        (init && init.method) || (input && input.method) || "GET";
+      if (
+        /\/actions([?#]|$)/.test(url) &&
+        String(method).toUpperCase() === "POST" &&
+        init &&
+        typeof init.body === "string"
+      ) {
+        var payload = JSON.parse(init.body);
+        var data = handleAction(payload.action, payload.args);
+        if (data !== null) return Promise.resolve(jsonResponse(data));
+      }
+    } catch (e) {
+      /* 横取りに失敗したら通常の fetch に任せる */
+    }
+    return origFetch.apply(this, arguments);
+  };
+})();
