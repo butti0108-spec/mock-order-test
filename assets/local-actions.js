@@ -10,6 +10,8 @@
  *   updatePriceConfig の変更は localStorage に保存し、次回取得へ反映する。
  * - getSession / saveSession / clearSession: 端末内（localStorage）に保存する。
  *   本番のサーバー保存の代わりとして、リハーサルでも保存・再開が効く形にした。
+ * - submitApplication: 申込み送信も端末内に控えを残して受付時刻を返す
+ *   （本番ではサーバー側の台帳へ記録される部分）。
  */
 (function () {
   var PRICE_KEY = "rehearsal.priceConfig.v1";
@@ -91,6 +93,22 @@
           );
         } catch (e) {}
         return { ok: true };
+      }
+      case "submitApplication": {
+        /* 申込みの送信（決済確定後）。本番ではサーバーの台帳へ記録される。
+           リハーサルでは端末内に控えを残し、受付時刻を返す。 */
+        try {
+          var key = "rehearsal.applications.v1";
+          var list = JSON.parse(localStorage.getItem(key) || "[]");
+          list.push({
+            branch: args.branch,
+            summary: args.summary,
+            amount: args.amount,
+            receivedAt: new Date().toISOString()
+          });
+          localStorage.setItem(key, JSON.stringify(list));
+        } catch (e) {}
+        return { ok: true, receivedAt: new Date().toISOString() };
       }
       case "clearSession": {
         try {

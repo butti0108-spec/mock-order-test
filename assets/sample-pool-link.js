@@ -26,6 +26,13 @@
     box.id = "rehearsal-sample-pool";
     box.style.cssText =
       "position:fixed;left:12px;right:12px;bottom:84px;z-index:90;display:none;";
+    /* 広い画面では左の対話パネルの選択肢に重ならないよう、右側の領域だけに置く。
+       左パネル幅は 300/400/440px（ブレークポイントで変動）ため、それより右に寄せる。 */
+    var mq = document.createElement("style");
+    mq.textContent =
+      "@media (min-width:1024px){#rehearsal-sample-pool{left:412px !important}}" +
+      "@media (min-width:1280px){#rehearsal-sample-pool{left:452px !important}}";
+    document.head.appendChild(mq);
     link = document.createElement("a");
     link.href = "./samples/index.html";
     link.target = "_blank";
