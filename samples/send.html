@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>送信案内ページ｜アーチデザイン工房</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#26241f; --ink-2:#4a463d; --paper:#f4f1ea; --card:#fbf9f4; --line:#ddd5c3;
+  --blue:#0052B5; --blue-deep:#003d87;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Noto Sans JP",sans-serif;background:var(--paper);color:var(--ink);line-height:1.8;font-size:15.5px}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px 64px}
+header{padding:26px 0 6px}
+header .shop{font-family:"Noto Serif JP",serif;font-size:15px;letter-spacing:.14em;color:var(--blue);font-weight:700}
+h1{font-family:"Noto Serif JP",serif;font-size:clamp(22px,4.6vw,30px);margin-top:6px}
+.proto{display:inline-block;background:#fdf3d8;border:1px solid #e5cf8a;border-radius:999px;padding:2px 12px;font-size:12.5px;font-weight:700;margin-top:8px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px clamp(16px,3vw,26px);margin-top:18px}
+.box h2{font-family:"Noto Serif JP",serif;font-size:18px;margin-bottom:8px}
+.notice{border:1.5px solid #b3261e;border-radius:10px;padding:12px 16px;margin-top:16px;font-weight:700;background:#fff}
+.receipt{background:#fdf3d8;border:1px solid #e5cf8a;border-radius:10px;padding:12px 16px;margin:12px 0;text-align:center}
+.receipt .rnum{font-size:26px;font-weight:900;letter-spacing:.08em;margin:2px 0}
+#orderBox ul{margin:8px 0 4px 1.2em;font-size:14px}
+.thumbs{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.thumb{text-align:center;font-size:12.5px;color:var(--ink-2)}
+.thumb img{width:150px;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+label.fl{display:block;font-size:13px;font-weight:700;margin-top:12px}
+input[type=text],input[type=email]{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15.5px;font-family:inherit;background:#fff;margin-top:4px}
+.btn{display:inline-block;background:var(--blue);color:#fff;border:none;border-radius:10px;padding:14px 26px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:14px;text-decoration:none}
+.btn:hover{background:var(--blue-deep)}
+.btn.sub{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{background:#9a917e;cursor:not-allowed}
+.hint{font-size:13px;color:var(--ink-2)}
+.err{display:none;color:#b3261e;font-size:13.5px;font-weight:700;margin-top:8px}
+#sendingBox{display:none;text-align:center;margin-top:14px}
+.spinner{width:44px;height:44px;margin:14px auto;border-radius:50%;border:5px solid var(--line);border-top-color:var(--blue);animation:kobospin .9s linear infinite}
+@keyframes kobospin{to{transform:rotate(360deg)}}
+#sendDone{display:none;margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:#fff}
+#fileDone{display:none;margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:#fff}
+footer{margin-top:34px;font-size:13px;color:var(--ink-2);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="shop">アーチデザイン工房</p>
+  <h1>送信案内ページ</h1>
+  <p>通常は、決済が終わると注文ページから自動で工房へ送信されます。このページは、自動で送れなかった場合や、送り直しが必要な場合に使うページです。</p>
+  <p><span class="proto">試作品です。実際の送信は、受け口の設定後に行われます</span></p>
+</header>
+
+<div class="notice">このリンクは、情報をご入力いただいた時と同じスマホ（同じブラウザ）で開いてください。別の端末で開くと、入力した内容が表示されません。</div>
+
+<div class="box" id="orderBox" style="display:none">
+  <h2>お送りいただく内容</h2>
+  <div class="receipt">
+    <p>受付番号</p>
+    <p class="rnum" id="dispNum"></p>
+  </div>
+  <ul id="dispSummary"></ul>
+  <div class="thumbs" id="photoThumbs"></div>
+  <p class="hint" style="margin-top:10px">内容が違う場合は、注文ページに戻って入力し直し、確定からやり直してください。送信は何度でもやり直せます（受付番号が同じなら、工房では同じご注文として1件にまとめます）。</p>
+</div>
+
+<div class="box" id="noDataBox" style="display:none">
+  <h2>入力した内容が見つかりません</h2>
+  <p>この端末・このブラウザには、ご入力いただいた内容が保存されていませんでした。入力した時と同じスマホ・同じブラウザで、このページを開いてください。</p>
+  <p style="margin-top:8px">それでも表示されない場合は、受付番号（決済の控えに表示された番号）を公式LINEでお伝えください。工房で決済を確認して、送信のご案内を送り直します。</p>
+  <a class="btn" href="https://line.me/R/ti/p/@799qinao" target="_blank" rel="noopener">公式LINEを開く</a>
+</div>
+
+<div class="box" id="sendBox" style="display:none">
+  <h2>工房へ送信する</h2>
+  <p>ボタンを押すと、入力した内容と写真がそのまま工房へ送られます。入力し直す必要はありません。</p>
+  <button type="button" class="btn" id="autoSendBtn">工房へ送信する</button>
+  <div id="sendingBox">
+    <div class="spinner" aria-label="送信中"></div>
+    <p><b>ファイルの送信完了までブラウザを閉じないでください。</b></p>
+    <p class="hint">入力いただいた内容と写真を工房へ送っています。そのままお待ちください。</p>
+  </div>
+  <div id="sendDone">
+    <p><b>送信が完了しました。</b></p>
+    <p style="margin-top:6px" id="sendDoneMail">受付内容を書いたメールを、ご入力のメールアドレスへお送りしました。</p>
+    <p class="hint" id="sendDoneSim" style="display:none">試作品のため、実際の送信とメール送信は行われていません。本番では、工房への送信が自動で行われ、受付メールが送られます。</p>
+  </div>
+  <p class="err" id="sendErr">送信できませんでした。通信の状態を確認して、もう一度お試しください。うまくいかない場合は、下の「ファイルで送る」をご利用ください。</p>
+</div>
+
+<div class="box" id="fileBox" style="display:none">
+  <h2>ファイルで送る</h2>
+  <p>上の送信がうまくいかない場合は、注文ファイルをダウンロードしていただき、メールまたは公式LINEからご自身でお送りください。ファイルには、受付番号と入力内容の一覧、写真（登録した通りの画質）が入ります。</p>
+  <label class="fl" for="f-custName">お名前</label>
+  <input type="text" id="f-custName" autocomplete="name">
+  <label class="fl" for="f-custMail">メールアドレス（決済の時と同じもの）</label>
+  <input type="email" id="f-custMail" autocomplete="email">
+  <p class="err" id="errB">お名前とメールアドレスを入れてください。</p>
+  <br>
+  <button type="button" class="btn" id="makeFileBtn">ファイルを作成する</button>
+  <div id="fileDone">
+    <p><b>ファイルができました。</b></p>
+    <p style="margin-top:6px"><a href="#" id="dlFile">ファイルをダウンロードする</a></p>
+    <p style="margin-top:8px">送り方：ダウンロードしたファイルを、メールに添付するか、下のボタンから公式LINEを開いて、トークにファイルを添付して送信してください。</p>
+    <a class="btn sub" href="https://line.me/R/ti/p/@799qinao" target="_blank" rel="noopener">公式LINEを開く</a>
+  </div>
+</div>
+
+<footer>
+  <p>アーチデザイン工房</p>
+</footer>
+</div>
+
+<script>
+/* 工房の受け口（Google Apps Script のWebアプリ）のURL。未設定の間は
+   試作品モードとして、送信の流れだけを再現する（実際の送信は行われない）。 */
+var RECEIVER_URL = '';
+
+var order = null;
+var photoRecs = [];   /* {slot, name, type, blob} */
+
+function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function val(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+function idbOpen(){
+  return new Promise(function(res, rej){
+    var rq = indexedDB.open('koboOrderDB', 1);
+    rq.onupgradeneeded = function(){ rq.result.createObjectStore('photos', {keyPath: 'key'}); };
+    rq.onsuccess = function(){ res(rq.result); };
+    rq.onerror = function(){ rej(rq.error); };
+  });
+}
+function idbAll(){
+  return idbOpen().then(function(db){
+    return new Promise(function(res, rej){
+      var rq = db.transaction('photos', 'readonly').objectStore('photos').getAll();
+      rq.onsuccess = function(){ res(rq.result || []); };
+      rq.onerror = function(){ rej(rq.error); };
+    });
+  }).catch(function(){ return []; });
+}
+
+/* ---------- load saved order ---------- */
+(function(){
+  try {
+    var raw = localStorage.getItem('koboOrderV1');
+    if (raw) order = JSON.parse(raw);
+  } catch(e){}
+  if (!order || !order.num){
+    document.getElementById('noDataBox').style.display = 'block';
+    return;
+  }
+  document.getElementById('orderBox').style.display = 'block';
+  document.getElementById('sendBox').style.display = 'block';
+  document.getElementById('fileBox').style.display = 'block';
+  document.getElementById('dispNum').textContent = order.num;
+  document.getElementById('dispSummary').innerHTML = (order.summary || []).map(function(it){
+    return '<li>' + esc(it[0]) + '：' + esc(it[1]).replace(/\n/g, '<br>') + '</li>';
+  }).join('');
+  if (order.custName) document.getElementById('f-custName').value = order.custName;
+  if (order.custMail) document.getElementById('f-custMail').value = order.custMail;
+  idbAll().then(function(all){
+    photoRecs = all.filter(function(r){ return r.num === order.num; });
+    photoRecs.sort(function(a, b){ return a.key < b.key ? -1 : 1; });
+    var box = document.getElementById('photoThumbs');
+    photoRecs.forEach(function(r){
+      var div = document.createElement('div');
+      div.className = 'thumb';
+      var img = document.createElement('img');
+      img.src = URL.createObjectURL(r.blob);
+      img.alt = r.slot;
+      var cap = document.createElement('div');
+      cap.textContent = r.slot;
+      div.appendChild(img); div.appendChild(cap);
+      box.appendChild(div);
+    });
+  });
+})();
+
+/* ---------- ZIP (store / 無圧縮) : 注文ファイルの組み立て ---------- */
+function blobBytes(blob){ return blob.arrayBuffer().then(function(ab){ return new Uint8Array(ab); }); }
+function b64FromBytes(bytes){
+  var s = '', CH = 0x8000;
+  for (var i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(s);
+}
+var CRC_TABLE = null;
+function crc32(bytes){
+  if (!CRC_TABLE){
+    CRC_TABLE = [];
+    for (var n = 0; n < 256; n++){
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      CRC_TABLE[n] = c >>> 0;
+    }
+  }
+  var crc = 0xFFFFFFFF;
+  for (var i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function zipStore(files){
+  var enc = new TextEncoder();
+  var parts = [], central = [], offset = 0;
+  function u16(v){ return [v & 0xFF, (v >>> 8) & 0xFF]; }
+  function u32(v){ return [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]; }
+  files.forEach(function(f){
+    var nameB = enc.encode(f.name);
+    var crc = crc32(f.bytes), size = f.bytes.length;
+    var local = new Uint8Array([].concat(
+      u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21),
+      u32(crc), u32(size), u32(size), u16(nameB.length), u16(0)));
+    parts.push(local, nameB, f.bytes);
+    var cen = new Uint8Array([].concat(
+      u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21),
+      u32(crc), u32(size), u32(size), u16(nameB.length), u16(0), u16(0),
+      u16(0), u16(0), u32(0), u32(offset)));
+    central.push(cen, nameB);
+    offset += local.length + nameB.length + size;
+  });
+  var cenSize = central.reduce(function(a, b){ return a + b.length; }, 0);
+  var end = new Uint8Array([].concat(
+    u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length),
+    u32(cenSize), u32(offset), u16(0)));
+  return new Blob(parts.concat(central, [end]), {type: 'application/zip'});
+}
+function photoExt(name, type){
+  var m = String(name || '').match(/\.([A-Za-z0-9]{2,5})$/);
+  if (m) return '.' + m[1].toLowerCase();
+  if (type === 'image/png') return '.png';
+  if (type === 'image/webp') return '.webp';
+  if (type === 'image/gif') return '.gif';
+  return '.jpg';
+}
+async function buildOrderZip(ord, photos){
+  var meta = {
+    num: ord.num, ts: ord.ts, custName: ord.custName || '', custMail: ord.custMail || '',
+    sample: ord.sample || '', shop: ord.shop || '', patternName: ord.patternName || '',
+    frames: ord.frames || [], summary: ord.summary || [],
+    photos: photos.map(function(p, i){
+      return {file: 'photos/' + String(i + 1).padStart(2, '0') + photoExt(p.name, p.type),
+        slot: p.slot, name: p.name, type: p.type, size: p.blob.size};
+    })
+  };
+  var lines = ['アーチデザイン工房 ご注文内容', '受付番号：' + ord.num,
+    'お名前：' + meta.custName, 'メールアドレス：' + meta.custMail, '', '入力内容'];
+  (ord.summary || []).forEach(function(it){ lines.push('・' + it[0] + '：' + it[1]); });
+  lines.push('', '写真：' + photos.length + '枚（このファイルの photos フォルダに入っています。画質は登録した通りのままです）');
+  var files = [
+    {name: 'order.json', bytes: new TextEncoder().encode(JSON.stringify(meta, null, 2))},
+    {name: 'order.txt', bytes: new TextEncoder().encode(lines.join('\n'))}
+  ];
+  for (var i = 0; i < photos.length; i++){
+    files.push({name: meta.photos[i].file, bytes: await blobBytes(photos[i].blob)});
+  }
+  return zipStore(files);
+}
+
+/* ---------- 受け口への送信（大きい時は写真を分けて送る） ---------- */
+function postToReceiver(obj){
+  return fetch(RECEIVER_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'text/plain;charset=utf-8'},
+    body: JSON.stringify(obj)
+  }).then(function(r){ return r.json(); }).then(function(j){
+    if (!j || !j.ok) throw new Error((j && j.error) || 'receiver error');
+    return j;
+  });
+}
+var CHUNK_BYTES = 4 * 1024 * 1024;
+async function sendToReceiver(ord, photos){
+  if (!RECEIVER_URL){
+    await new Promise(function(res){ setTimeout(res, 1800); });
+    return {simulated: true};
+  }
+  var total = photos.reduce(function(a, p){ return a + p.blob.size; }, 0);
+  await postToReceiver({action: 'begin', num: ord.num, custName: ord.custName || '',
+    custMail: ord.custMail || '', sample: ord.sample || '', shop: ord.shop || '',
+    patternName: ord.patternName || '', frames: ord.frames || [], summary: ord.summary || [],
+    photoCount: photos.length, totalBytes: total});
+  var chunks = [], cur = [], curSize = 0;
+  photos.forEach(function(p){
+    if (cur.length && curSize + p.blob.size > CHUNK_BYTES){ chunks.push(cur); cur = []; curSize = 0; }
+    cur.push(p); curSize += p.blob.size;
+  });
+  if (cur.length) chunks.push(cur);
+  for (var seq = 0; seq < chunks.length; seq++){
+    var arr = [];
+    for (var i = 0; i < chunks[seq].length; i++){
+      var p = chunks[seq][i];
+      arr.push({slot: p.slot, name: p.name, type: p.type, data: b64FromBytes(await blobBytes(p.blob))});
+    }
+    await postToReceiver({action: 'chunk', num: ord.num, seq: seq, photos: arr});
+  }
+  return postToReceiver({action: 'complete', num: ord.num});
+}
+
+document.getElementById('autoSendBtn').addEventListener('click', async function(){
+  if (!order) return;
+  var btn = this;
+  var err = document.getElementById('sendErr');
+  err.style.display = 'none';
+  document.getElementById('sendDone').style.display = 'none';
+  btn.disabled = true;
+  document.getElementById('sendingBox').style.display = 'block';
+  try {
+    var res = await sendToReceiver(order, photoRecs);
+    document.getElementById('sendingBox').style.display = 'none';
+    if (res && res.simulated){
+      document.getElementById('sendDoneMail').style.display = 'none';
+      document.getElementById('sendDoneSim').style.display = 'block';
+    }
+    document.getElementById('sendDone').style.display = 'block';
+    document.getElementById('sendDone').scrollIntoView({behavior: 'smooth', block: 'center'});
+  } catch(e){
+    document.getElementById('sendingBox').style.display = 'none';
+    err.style.display = 'block';
+  }
+  btn.disabled = false;
+});
+
+/* ---------- ファイルで送る ---------- */
+var fileBlob = null;
+document.getElementById('makeFileBtn').addEventListener('click', async function(){
+  var err = document.getElementById('errB');
+  if (!order){ err.textContent = '入力した内容が見つかっていません。上のご案内をご確認ください。'; err.style.display = 'block'; return; }
+  if (!val('f-custName') || !val('f-custMail')){ err.textContent = 'お名前とメールアドレスを入れてください。'; err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  var btn = this;
+  btn.disabled = true; btn.textContent = '作成しています…';
+  try {
+    var ord = Object.assign({}, order, {custName: val('f-custName'), custMail: val('f-custMail')});
+    fileBlob = await buildOrderZip(ord, photoRecs);
+    var dl = document.getElementById('dlFile');
+    dl.href = URL.createObjectURL(fileBlob);
+    dl.setAttribute('download', '注文内容_' + order.num + '.zip');
+    document.getElementById('fileDone').style.display = 'block';
+    document.getElementById('fileDone').scrollIntoView({behavior: 'smooth', block: 'center'});
+  } catch(e){
+    err.textContent = 'ファイルの作成に失敗しました。もう一度お試しください。';
+    err.style.display = 'block';
+  }
+  btn.disabled = false; btn.textContent = 'ファイルを作成する';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>この型で作る｜ランドリー日和の型（試作品）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbf8f2;--ink:#2e2a24;--ink-dim:#8a7f6d;--blue:#0052B5;--blue-deep:#003d87;--line:#e4dac6;--card:#fff}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow-x:clip}
+body{background:var(--paper);color:var(--ink);font-family:"Noto Sans JP",sans-serif;line-height:1.85;letter-spacing:.03em}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+header{padding:26px 0 4px;text-align:center}
+header .brand{font-size:12px;letter-spacing:.3em;color:var(--ink-dim);font-weight:700}
+h1{font-family:"Noto Serif JP",serif;font-size:clamp(23px,5vw,32px);letter-spacing:.05em;margin-top:4px}
+.proto{display:inline-block;margin-top:8px;font-size:12px;background:#fdf3d8;border:1px solid #e5cf8a;border-radius:999px;padding:2px 12px}
+.steps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 4px;font-size:13px}
+.steps span{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 12px}
+.steps b{color:var(--blue-deep)}
+.lead{max-width:640px;margin:16px auto 0;text-align:left}
+.lead .l1{font-size:16px;font-weight:700;color:var(--ink);line-height:1.8}
+.lead .l2{font-size:13.5px;color:var(--ink-dim);line-height:1.9;margin-top:8px}
+.cols{display:grid;gap:22px;margin-top:22px}
+@media(min-width:720px){.cols{grid-template-columns:1fr 1fr;align-items:start}.pv{position:sticky;top:14px}}
+form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px clamp(16px,3vw,26px)}
+fieldset{border:none;margin-bottom:22px}
+legend{font-weight:900;font-size:15.5px;margin-bottom:10px;color:var(--blue-deep)}
+.unit{margin-bottom:14px}
+.unit-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.unit-head .nm{font-size:13.5px;font-weight:700}
+.unit-head .nm .req{color:#b3261e;font-weight:900}
+.unit-body{margin-top:5px}
+.shutter{display:none;background:#22201c;color:#f5efe2;border-radius:10px;padding:11px 14px;font-size:13.5px;text-align:center;letter-spacing:.06em;margin-top:5px}
+.switch{position:relative;display:inline-block;flex:none;cursor:pointer}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer}
+.track{display:block;width:58px;height:32px;border-radius:999px;background:#c9c2b2;transition:background .2s;position:relative;pointer-events:none}
+.track::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch input:checked + .track{background:var(--blue)}
+.switch input:checked + .track::after{left:29px}
+.switch input:focus-visible + .track{outline:3px solid var(--blue);outline-offset:2px}
+input[type=text],textarea{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;font-size:15px;font-family:inherit;background:#fff}
+textarea{resize:vertical}
+input[type=file]{font-size:13.5px}
+.hint{font-size:12px;color:var(--ink-dim)}
+.rowbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;margin-top:10px}
+.rowbox label{display:block;font-size:13px;font-weight:700;margin:8px 0 4px}
+.rowbox .del{margin-top:8px;background:none;border:1px solid var(--line);border-radius:8px;padding:4px 12px;font-size:12.5px;cursor:pointer;font-family:inherit;color:#b3261e}
+.addbtn{margin-top:10px;background:#eef3fa;border:1.5px solid var(--blue);color:var(--blue-deep);border-radius:8px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+select{border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14.5px;font-family:inherit;background:#fff;width:100%}
+.frhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.frhead .t{font-weight:700;font-size:14px}
+.frtools{display:flex;gap:6px}
+.frtools button{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:3px 10px;font-size:13px;cursor:pointer;font-family:inherit}
+.patbtn{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;text-align:left}
+.patbtn .dots{display:flex;gap:4px}
+.patbtn .dot{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.18)}
+.patbtn.sel{border-color:var(--blue);background:#eef3fa}
+.pv h2,.done h2{font-family:"Noto Serif JP",serif;font-size:19px;margin-bottom:8px}
+.pvtabs{display:flex;gap:8px;margin-bottom:8px}
+.pvtab{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.pvtab.sel{background:var(--blue);border-color:var(--blue);color:#fff}
+.pvframe{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+iframe{width:100%;height:640px;border:0;display:block;transform-origin:top left}
+.send{margin-top:6px}
+.send button{width:100%;background:var(--blue);color:#fff;border:none;border-radius:10px;padding:15px;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit}
+.send button:hover{background:var(--blue-deep)}
+.err{display:none;color:#b3261e;font-size:13.5px;margin-top:8px}
+.done{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px clamp(16px,3vw,26px);margin-top:22px}
+.done ul{margin:8px 0 8px 1.2em;font-size:14px}
+.pay{display:inline-block;margin-top:10px;background:#9a917e;color:#fff;border-radius:10px;padding:12px 22px;font-weight:900}
+.confirm,.paid{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px clamp(16px,3vw,26px);margin-top:22px}
+.confirm h2,.paid h2{font-family:"Noto Serif JP",serif;font-size:19px;margin-bottom:8px}
+.confirm ul{margin:8px 0 8px 1.2em;font-size:14px}
+.receipt{background:#fdf3d8;border:1px solid #e5cf8a;border-radius:10px;padding:12px 16px;margin:12px 0;text-align:center}
+.receipt .rnum{font-size:26px;font-weight:900;letter-spacing:.08em;margin:2px 0}
+.terms{border:1px solid var(--line);border-radius:10px;background:#fff;height:180px;overflow-y:auto;padding:12px 16px;font-size:13px;line-height:1.9;margin-top:8px;white-space:pre-line}
+.agree{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14.5px;font-weight:700}
+.agree input{width:20px;height:20px;flex:none}
+.photonote{margin-top:16px;border:1.5px solid #b3261e;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700}
+#payBtn{width:100%;background:var(--blue);color:#fff;border:none;border-radius:10px;padding:15px;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:10px}
+#payBtn:disabled{background:#9a917e;cursor:not-allowed}
+#payBtn:hover:not(:disabled){background:var(--blue-deep)}
+.backbtn{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:11px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:10px}
+.sendlink{display:inline-block;margin-top:12px;background:var(--blue);color:#fff;border-radius:10px;padding:13px 26px;font-weight:900;text-decoration:none}
+footer{margin:34px 0 30px;font-size:12.5px;color:var(--ink-dim);text-align:center}
+footer a{color:var(--blue-deep)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="brand">アーチデザイン工房</p>
+  <h1>この型で作る</h1>
+  <p><span class="proto">これは試作品です。送信しても実際には届かず、決済もできません</span></p>
+  <div class="steps"><span><b>1</b> 色と内容を入れる</span><span><b>2</b> プレビューで確認</span><span><b>3</b> 送信とお支払い</span></div>
+  <div class="lead">
+    <p class="l1">まず色を選んでください。<br>あとは、ページに出てくる順番のまま、上から順に入れていくだけです。</p>
+    <p class="l2">入れた内容は、右（下）のプレビューにその場で出ます。項目ごとに、右のスイッチで『入れる／入れない』を選べます。品目は好きなだけ増やせます。</p>
+  </div>
+</header>
+
+<div class="cols">
+<form id="orderForm" novalidate>
+  <fieldset>
+    <legend>色パターン</legend>
+    <p class="hint">まず色を選んでください。押すとプレビューの色が変わります。</p>
+    <button type="button" class="patbtn sel" data-pat="orig"><span class="dots"><span class="dot" style="background:#f7f8f8"></span><span class="dot" style="background:#1f8a94"></span><span class="dot" style="background:#31383d"></span></span>見本の色（見本の色）</button>
+    <button type="button" class="patbtn" data-pat="ai"><span class="dots"><span class="dot" style="background:#1c2b4d"></span><span class="dot" style="background:#bfc9d8"></span><span class="dot" style="background:#e9ecf2"></span></span>藍と銀</button>
+    <button type="button" class="patbtn" data-pat="midori"><span class="dots"><span class="dot" style="background:#1d4030"></span><span class="dot" style="background:#c8a45c"></span><span class="dot" style="background:#ecf0e2"></span></span>緑と金</button>
+    <button type="button" class="patbtn" data-pat="enji"><span class="dots"><span class="dot" style="background:#472228"></span><span class="dot" style="background:#d9a45c"></span><span class="dot" style="background:#f2e7dd"></span></span>臙脂と金</button>
+    <button type="button" class="patbtn" data-pat="sumi"><span class="dots"><span class="dot" style="background:#26241f"></span><span class="dot" style="background:#c8a45c"></span><span class="dot" style="background:#ece7db"></span></span>墨と金</button>
+    <p class="hint">色パターンは、すべての型で共通です。業種や写真に関係なく、お好きなものを選べます。</p>
+  </fieldset>
+
+  <fieldset id="fs-frames">
+    <legend>追加の写真枠</legend>
+    <p class="hint">写真だけの枠を、好きな場所に追加できます（1つの枠に写真は1〜4枚、追加できる写真枠は7個まで）。枠を足しても、今ある文章の順番はそのまま変わりません。追加した枠は、上下のボタンで好きな位置へ動かせます。</p>
+    <div id="frameRows"></div>
+    <button type="button" class="addbtn" id="addFrame">＋ 写真の枠を追加する</button>
+    <p class="err" id="frameLimit" style="display:none">写真枠は7個までなので、これ以上は追加できません。</p>
+    <p id="photoTotal" style="margin-top:10px;font-weight:700">写真の合計：0枚（今 約0.0MB／上限100MBまで）</p>
+  </fieldset>
+
+  <fieldset id="fs-hero">
+    <legend>ページの最初</legend>
+    <div class="unit">
+      <div class="unit-head"><span class="nm">お店の名前 <span class="req">必須</span></span><label class="switch"><input type="checkbox" id="t-name" checked><span class="track"></span></label></div>
+      <div class="unit-body" id="w-name"><input type="text" id="f-name" value="ランドリー日和"></div>
+      <div class="shutter" id="s-name">この項目は使いません</div>
+    </div>
+    <div class="unit">
+      <div class="unit-head"><span class="nm">営業の表示</span><label class="switch"><input type="checkbox" id="t-x0" checked><span class="track"></span></label></div>
+      <div class="unit-body" id="w-x0"><input type="text" id="f-x0" value="24時間営業"></div>
+      <div class="shutter" id="s-x0">この項目は使いません</div>
+    </div>
+    <div class="unit">
+      <div class="unit-head"><span class="nm">キャッチコピー（改行できます）</span><label class="switch"><input type="checkbox" id="t-catch" checked><span class="track"></span></label></div>
+      <div class="unit-body" id="w-catch"><textarea id="f-catch" rows="2">布団も、カーテンも、
+洗って乾かして60分。</textarea></div>
+      <div class="shutter" id="s-catch">この項目は使いません</div>
+    </div>
+    <div class="unit">
+      <div class="unit-head"><span class="nm">紹介文</span><label class="switch"><input type="checkbox" id="t-lead" checked><span class="track"></span></label></div>
+      <div class="unit-body" id="w-lead"><textarea id="f-lead" rows="3">洗剤は自動で入ります。持ってくるのは洗濯物と小銭（両替機とキャッシュレス対応）だけ。</textarea></div>
+      <div class="shutter" id="s-lead">この項目は使いません</div>
+    </div>
+    <div class="unit">
+      <div class="unit-head"><span class="nm">電話番号 <span class="req">必須</span></span><label class="switch"><input type="checkbox" id="t-tel" checked><span class="track"></span></label></div>
+      <div class="unit-body" id="w-tel"><input type="text" id="f-tel" value="045-000-0000"></div>
+      <div class="shutter" id="s-tel">この項目は使いません</div>
+    </div>
+  </fieldset>
+
+  <fieldset id="fs-list">
+    <legend>機械と料金</legend>
+    <div class="unit">
+      <div class="unit-head"><span class="nm">品目</span><label class="switch"><input type="checkbox" id="t-items" checked><span class="track"></span></label></div>
+      <div class="unit-body" id="w-items">
+        <div id="itemRows"></div>
+        <button type="button" class="addbtn" id="addItem">＋ 品目を追加する</button>
+        <p class="hint">品目は好きなだけ増やせます。長くなれば、ページもそのまま長くなります。</p>
+      </div>
+      <div class="shutter" id="s-items">この項目は使いません</div>
+    </div>
+  </fieldset>
+
+  <fieldset id="fs-sub">
+    <legend>使い方</legend>
+    <div class="unit">
+      <div class="unit-head"><span class="nm">使い方（まとめて）</span><label class="switch"><input type="checkbox" id="t-sub" checked><span class="track"></span></label></div>
+      <div class="unit-body" id="w-sub"><p class="hint">この部分の項目は、まとめて『入れる／入れない』を選べます。</p></div>
+      <div class="shutter" id="s-sub">この項目は使いません</div>
+    </div>
+  </fieldset>
+
+  <fieldset id="fs-photo">
+    <legend>写真</legend>
+    <div class="unit">
+      <div class="unit-head"><span class="nm">写真</span><label class="switch"><input type="checkbox" id="t-photo" checked><span class="track"></span></label></div>
+      <div class="unit-body" id="w-photo"><input type="file" id="f-photo" accept="image/*">
+        <p class="hint">写真を選ぶと、プレビューの写真が差し替わります。選ばない場合は、見本の写真のままです。</p>
+        <p class="hint">写真の切り取りや位置の調整は、工房では行いません。プレビューで見えている通りの形で、そのまま公開されます。枠からはみ出したり切れたりしていないかプレビューで確かめて、枠にきれいに収まるよう整えた写真をお選びください。</p></div>
+      <div class="shutter" id="s-photo">この項目は使いません</div>
+    </div>
+  </fieldset>
+
+  <fieldset id="fs-news">
+    <legend>お知らせ</legend>
+    <div class="unit">
+      <div class="unit-head"><span class="nm">お知らせ</span><label class="switch"><input type="checkbox" id="t-news"><span class="track"></span></label></div>
+      <div class="unit-body" id="w-news"><div class="rowbox" style="margin-top:4px"><label>お知らせの見出し</label><input type="text" id="f-newsT" value="お知らせ"><label>お知らせの本文</label><textarea id="f-newsB" rows="2">詳しくはお電話でお問い合わせください。</textarea></div></div>
+      <div class="shutter" id="s-news">この項目は使いません</div>
+    </div>
+  </fieldset>
+
+  <fieldset id="fs-faq">
+    <legend>よくある質問</legend>
+    <div class="unit">
+      <div class="unit-head"><span class="nm">よくある質問</span><label class="switch"><input type="checkbox" id="t-faq"><span class="track"></span></label></div>
+      <div class="unit-body" id="w-faq">
+        <div id="faqRows"></div>
+        <button type="button" class="addbtn" id="addFaq">＋ 質問を追加する</button>
+      </div>
+      <div class="shutter" id="s-faq">この項目は使いません</div>
+    </div>
+  </fieldset>
+
+  <fieldset id="fs-link">
+    <legend>リンク</legend>
+    <div class="unit">
+      <div class="unit-head"><span class="nm">リンク</span><label class="switch"><input type="checkbox" id="t-link"><span class="track"></span></label></div>
+      <div class="unit-body" id="w-link"><div class="rowbox" style="margin-top:4px"><label>リンクの文字</label><input type="text" id="f-linkT" value="Instagramはこちら"><label>リンク先のアドレス</label><input type="text" id="f-linkU" value="https://www.instagram.com/"></div></div>
+      <div class="shutter" id="s-link">この項目は使いません</div>
+    </div>
+    <p class="hint">追加した項目は、この型のデザイン（字体や色）に合わせて表示されます。レイアウト自体を変更したい場合は、別途オプションで対応します（2万円から）。</p>
+  </fieldset>
+
+  <fieldset id="fs-info">
+    <legend>店の案内</legend>
+    <div class="unit">
+      <div class="unit-head"><span class="nm">場所</span><label class="switch"><input type="checkbox" id="t-info0" checked><span class="track"></span></label></div>
+      <div class="unit-body" id="w-info0"><input type="text" id="f-info0" value="横浜市戸塚区 0-0-0 ・ 戸塚駅から徒歩9分"></div>
+      <div class="shutter" id="s-info0">この項目は使いません</div>
+    </div>
+    <div class="unit">
+      <div class="unit-head"><span class="nm">営業時間</span><label class="switch"><input type="checkbox" id="t-info1" checked><span class="track"></span></label></div>
+      <div class="unit-body" id="w-info1"><input type="text" id="f-info1" value="24時間 ・ スタッフは9:00 - 17:00にいます"></div>
+      <div class="shutter" id="s-info1">この項目は使いません</div>
+    </div>
+    <div class="unit">
+      <div class="unit-head"><span class="nm">駐車場</span><label class="switch"><input type="checkbox" id="t-info2" checked><span class="track"></span></label></div>
+      <div class="unit-body" id="w-info2"><input type="text" id="f-info2" value="店の前に4台"></div>
+      <div class="shutter" id="s-info2">この項目は使いません</div>
+    </div>
+  </fieldset>
+
+  <div class="send">
+    <button type="submit">入力内容を確定する</button>
+    <p class="err" id="err">『入れる』設定の名前と電話番号を入れてください。</p>
+    <p class="hint" style="margin-top:8px">確定すると確認画面が出ます。内容と規約を確認してから、お支払いに進みます。お支払いの後は、画面の案内に沿って入力内容をお送りください。</p>
+  </div>
+
+
+</form>
+
+<div class="pv">
+  <h2>プレビュー（入力した内容がそのまま出ます）</h2>
+  <div class="pvtabs">
+    <button type="button" class="pvtab sel" id="tabPhone">スマホ表示</button>
+    <button type="button" class="pvtab" id="tabPc">パソコン表示</button>
+  </div>
+  <div class="pvframe" id="pvframe"><iframe id="pv" src="48-laundry-hiyori.html" title="プレビュー"></iframe></div>
+  <p class="hint" style="margin-top:6px">パソコン表示は、広い画面での見え方を縮小して表示しています。</p>
+</div>
+</div>
+
+<div class="confirm" id="confirmView">
+  <h2>内容の確認</h2>
+  <p>この内容で制作します。よくご確認ください。</p>
+  <div class="receipt">
+    <p>受付番号（決済の控え）</p>
+    <p class="rnum" id="receiptNum"></p>
+    <p class="hint">この番号をメモしてください。お支払いの確認や、内容を送る時に使います。</p>
+  </div>
+  <div class="custinfo">
+    <p style="margin-top:14px"><b>お客様の情報</b></p>
+    <label class="fl" for="f-custName">お名前（ニックネームでも大丈夫です）</label>
+    <input type="text" id="f-custName" autocomplete="name">
+    <label class="fl" for="f-custMail">メールアドレス</label>
+    <input type="email" id="f-custMail" autocomplete="email">
+    <p class="err" id="custErr" style="display:none">お名前とメールアドレスを入れてください。</p>
+    <p class="hint">受け付けのご連絡は、このメールアドレスへお送りします。</p>
+  </div>
+  <p style="margin-top:10px"><b>入力内容</b></p>
+  <ul id="confirmSummary"></ul>
+  <p style="margin-top:14px"><b>ご利用規約</b></p>
+  <div class="terms" id="termsBox">ご利用規約
+1. 本サービスは、あらかじめ用意した型（デザイン）に、お客様の文章と写真を差し込んで作る、1ページのホームページ制作サービスです。レイアウト（ページの構成）を変更したい場合は、別途オプションで対応します（2万円から）。
+2. 料金は10,000円（税込）です。お支払いの確認が取れてから、制作を開始します。
+3. 写真について：写真の切り取りや位置の調整は、工房では行いません。プレビューに表示された通りの形で公開いたします。表示の枠に合うよう整えた写真をご登録ください。
+4. 納品は、完成したページのURLをお知らせする形で行います。
+5. 完成したページのURLをお知らせしてから、修正を2回まで無料で承ります。無料修正の2回を使い切った場合は、1回につき3,000円です。
+6. 制作開始後のお客様都合による解約は、返金できません。
+7. サーバーや外部サービス（Google、Stripeなど）の障害や仕様変更によって生じた影響は、当工房の責任の範囲外です。
+8. ご入力いただいた文章・写真の権利は、お客様に帰属します。第三者の権利を侵害する内容や、法令に触れる内容はお受けできません。
+9. お支払いの後は、送信案内ページから入力内容をお送りください。送信をもって、制作の受け付けが完了します。</div>
+  <p class="hint">規約を一番下まで読むと、チェックできるようになります。</p>
+  <label class="agree"><input type="checkbox" id="agreeCheck" disabled> 規約を読み、内容に同意します</label>
+  <p class="photonote">工房では写真の切り取りや位置の調整をせず、プレビューで見た通りの形で公開します</p>
+  <button type="button" id="payBtn" disabled>お支払いへ進む（10,000円）</button>
+  <button type="button" class="backbtn" id="backBtn">戻って直す</button>
+</div>
+
+<style>
+.custinfo label.fl{display:block;font-size:13px;font-weight:700;margin-top:12px}
+.custinfo input[type=text],.custinfo input[type=email]{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15.5px;font-family:inherit;background:#fff;margin-top:4px;box-sizing:border-box}
+.spinner{width:44px;height:44px;margin:20px auto;border-radius:50%;border:5px solid var(--line);border-top-color:var(--blue);animation:kobospin .9s linear infinite}
+@keyframes kobospin{to{transform:rotate(360deg)}}
+</style>
+
+<div class="paid" id="sendView">
+  <h2>工房へ送信しています</h2>
+  <div class="spinner" aria-label="送信中"></div>
+  <p style="text-align:center"><b>ファイルの送信完了までブラウザを閉じないでください。</b></p>
+  <p class="hint" style="text-align:center">入力いただいた内容と写真を工房へ送っています。そのままお待ちください。</p>
+  <p style="margin-top:8px">受付番号：<b id="sendNum"></b></p>
+</div>
+
+<div class="paid" id="doneView">
+  <h2>送信が完了しました</h2>
+  <p style="margin-top:8px">ご注文を受け付けました。</p>
+  <p style="margin-top:8px" id="doneMailLine">受付内容を書いたメールを、ご入力のメールアドレスへお送りしました。</p>
+  <p class="hint" id="doneSimNote" style="display:none">試作品のため、実際の送信とメール送信は行われていません。本番では、工房への送信が自動で行われ、受付メールが送られます。</p>
+  <p style="margin-top:8px">受付番号：<b id="doneNum"></b></p>
+  <p style="margin-top:8px">これから制作を開始します。完成しましたら、ページのURLをお知らせします。</p>
+</div>
+
+<div class="paid" id="sendErrView">
+  <h2>送信できませんでした</h2>
+  <p style="margin-top:8px" id="errLead">通信の状態により、工房への送信が完了しませんでした。</p>
+  <p style="margin-top:8px">お手数ですが、ファイルをダウンロードしていただき、メールまたは公式LINEからご自身でご送信ください。</p>
+  <p style="margin-top:8px">受付番号：<b id="errNum"></b></p>
+  <button type="button" class="backbtn" id="dlZipBtn">ファイルをダウンロードする</button>
+  <a class="sendlink" href="https://line.me/R/ti/p/@799qinao" target="_blank" rel="noopener">公式LINEを開く</a>
+  <button type="button" class="backbtn" id="retrySendBtn">もう一度送信する</button>
+  <p class="hint" style="margin-top:10px">「もう一度送信する」で送り直すこともできます。送信は何度でもやり直せます（受付番号が同じなら、工房では同じご注文として1件にまとめます）。</p>
+</div>
+
+<footer>
+  <p><a href="index.html">見本を選ぶページへ戻る</a> ／ アーチデザイン工房</p>
+</footer>
+</div>
+
+<script>
+var CFG = {"nameSel": ".logo", "catchSel": "h1", "leadSel": "section.lead p", "factsSel": null, "initName": "ランドリー日和", "initCatch": "布団も、カーテンも、\n洗って乾かして60分。", "initLead": "洗剤は自動で入ります。持ってくるのは洗濯物と小銭（両替機とキャッシュレス対応）だけ。", "containerSel": "section.spec tbody", "containerIdx": 0, "rowSel": "tr", "groupSel": null, "fields": [{"k": "n", "sel": "td", "kind": "ns"}, {"k": "x", "sel": ".num", "kind": "t"}, {"k": "p", "sel": ".pr", "kind": "t"}], "infoSecSel": "section.info", "infoTextSel": null, "listNoteSel": null, "subSel": "section.steps", "subIdx": 0, "roles": {"bg": ["--paper"], "ink": ["--ink"], "dim": ["--ink-dim"], "line": ["--line"], "accent": ["--turq"], "deep": ["--turq-deep"], "band": ["--gray"]}, "patterns": {"orig": null, "ai": {"bg": "#1c2b4d", "ink": "#e9ecf2", "dim": "#a3aec4", "line": "#35466a", "accent": "#bfc9d8", "deep": "#93a1b5", "bg2": "#26365c", "band": "#131f38", "accentbg": "#51648c"}, "midori": {"bg": "#1d4030", "ink": "#ecf0e2", "dim": "#a7b8a2", "line": "#33523f", "accent": "#c8a45c", "deep": "#bb9753", "bg2": "#26503c", "band": "#132a1f", "accentbg": "#7d5f27"}, "enji": {"bg": "#472228", "ink": "#f2e7dd", "dim": "#c2a49b", "line": "#5f343b", "accent": "#d9a45c", "deep": "#ba8a48", "bg2": "#55292f", "band": "#33161b", "accentbg": "#9c6a30"}, "sumi": {"bg": "#26241f", "ink": "#ece7db", "dim": "#a49c8a", "line": "#454035", "accent": "#c8a45c", "deep": "#a58748", "bg2": "#322f28", "band": "#12100c", "accentbg": "#8a6a2f"}}, "patNames": {"orig": "見本の色", "ai": "藍と銀", "midori": "緑と金", "enji": "臙脂と金", "sumi": "墨と金"}, "fixes": [".spec table{background:{bg2} !important}", ".steps li{background:{bg2} !important}"], "accentVar": "--turq", "follow": [["fs-frames", ".kobo-frames"], ["fs-hero", "section.lead"], ["fs-list", "section.spec"], ["fs-sub", "section.steps"], ["fs-photo", "img"], ["fs-news", "#extraNews"], ["fs-faq", "#extraFaq"], ["fs-link", "#extraLink"], ["fs-info", "section.info"]], "listLegend": "機械と料金", "heroSel": "section.lead", "footerLines": [{"i": 0, "tpl": "{N}"}, {"i": 1, "tpl": "{A0} ・ {T}"}], "extras": [{"sel": ".head .open", "idx": 0}], "extrasInit": ["24時間営業"], "extrasLabels": ["営業の表示"], "badgeSel": null, "absorbSel": null, "leadJoin": false, "infoLabels": ["場所", "営業時間", "駐車場"], "sample": "48-laundry-hiyori.html", "subLabel": "使い方"};
+var listData = [{"n": "洗濯乾燥機（大）", "d": "布団はシングル2枚まで", "x": "27kg", "p": "1,300円"}, {"n": "洗濯乾燥機（中）", "d": "1週間分の普段着の目安", "x": "17kg", "p": "1,000円"}, {"n": "乾燥機だけ", "d": "家の洗濯機で洗った物の仕上げに", "x": "14kg", "p": "100円／8分"}, {"n": "スニーカーランドリー", "d": "上履きも洗えます", "x": "2足", "p": "400円"}];
+/* photo-frame state must exist before the first apply() call below */
+var framesData = [];
+var FRAME_MAX = 7; /* added photo frames are capped at 7 (2026-11-22, user instruction; previously unlimited) */
+var blockOrder = ['hero', 'list'].concat(CFG.subSel ? ['sub'] : []).concat(['info', 'extra']);
+var BLOCK_LABELS = {hero: 'ページの最初', list: CFG.listLegend, sub: CFG.subLabel || 'サブセクション', info: '店の案内', extra: '追加した項目'};
+var faqData = [{"q": "予約は必要ですか", "a": "お電話でお気軽にどうぞ。"}];
+var FIELD_KEYS = ["n", "d", "x", "p"];
+var FIELD_LABELS = {"n": "機械の名前", "d": "補足（小さい文字）", "x": "洗える量", "p": "料金"};
+var pv = document.getElementById('pv');
+function doc(){ return pv.contentDocument; }
+/* the added extra sections reuse host section classes, so a plain
+   querySelector for a host element can land on (or inside) an extra
+   section that sits in front of it; host lookups go through qHost,
+   which skips anything that is or lives inside a kobo extra section
+   (2026-11-22 restyle). */
+function qHost(d, sel){
+  var els = d.querySelectorAll(sel);
+  for (var i = 0; i < els.length; i++){
+    if (!els[i].closest('#extraNews, #extraFaq, #extraLink, #extraSec')) return els[i];
+  }
+  return null;
+}
+function val(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+function on(id){ var el = document.getElementById(id); return el ? el.checked : false; }
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+/* ---------- color patterns ---------- */
+var curPattern = 'orig';
+/* pattern chosen on the sample page (order-NN.html?pat=...) becomes the
+   initial pattern here; it can still be changed on this page */
+(function(){
+  var p = new URLSearchParams(location.search).get('pat');
+  if (p && CFG.patterns && Object.prototype.hasOwnProperty.call(CFG.patterns, p)){
+    curPattern = p;
+    document.querySelectorAll('.patbtn').forEach(function(b){
+      b.classList.toggle('sel', b.getAttribute('data-pat') === p);
+    });
+  }
+})();
+document.querySelectorAll('.patbtn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    curPattern = btn.getAttribute('data-pat');
+    document.querySelectorAll('.patbtn').forEach(function(b){ b.classList.toggle('sel', b === btn); });
+    apply();
+  });
+});
+
+/* ---------- switches + shutters (all units, discovered from the DOM) ---------- */
+document.querySelectorAll('.switch input[id^="t-"]').forEach(function(t){
+  var u = t.id.slice(2);
+  var sync = function(){
+    var w = document.getElementById('w-' + u), s = document.getElementById('s-' + u);
+    if (w) w.style.display = t.checked ? '' : 'none';
+    if (s) s.style.display = t.checked ? 'none' : 'block';
+    if (t.checked && (u === 'news' || u === 'faq' || u === 'link')) revealExtraSection(u);
+    else apply();
+  };
+  t.addEventListener('change', sync);
+  sync();
+});
+
+/* ---------- repeatable rows in the form ---------- */
+function buildRows(containerId, data, labels, keys){
+  var box = document.getElementById(containerId);
+  box.innerHTML = '';
+  data.forEach(function(row, i){
+    var div = document.createElement('div');
+    div.className = 'rowbox';
+    var html = '';
+    labels.forEach(function(lb, j){
+      html += '<label>' + lb + '</label><input type="text" data-i="' + i + '" data-k="' + keys[j] + '" value="' + esc(row[keys[j]]) + '">';
+    });
+    html += '<button type="button" class="del" data-del="' + i + '">この項目を削除する</button>';
+    div.innerHTML = html;
+    box.appendChild(div);
+  });
+  box.querySelectorAll('input').forEach(function(inp){
+    inp.addEventListener('input', function(){
+      data[+inp.getAttribute('data-i')][inp.getAttribute('data-k')] = inp.value;
+      apply();
+    });
+  });
+  box.querySelectorAll('[data-del]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if (data.length <= 1) return;
+      data.splice(+btn.getAttribute('data-del'), 1);
+      buildRows(containerId, data, labels, keys);
+      apply();
+    });
+  });
+}
+var LIST_LABELS = FIELD_KEYS.map(function(k){ return FIELD_LABELS[k]; });
+function buildItems(){ buildRows('itemRows', listData, LIST_LABELS, FIELD_KEYS); }
+function buildFaqs(){ buildRows('faqRows', faqData, ['質問','答え'], ['q','a']); }
+document.getElementById('addItem').addEventListener('click', function(){
+  var row = {}; FIELD_KEYS.forEach(function(k){ row[k] = ''; });
+  listData.push(row); buildItems(); apply();
+});
+document.getElementById('addFaq').addEventListener('click', function(){
+  faqData.push({q:'', a:''}); buildFaqs(); apply();
+});
+
+/* ---------- preview ---------- */
+function setText(d, sel, text){ var el = d.querySelector(sel); if (el) el.textContent = text; }
+function showEl(el, visible){ if (el) el.style.display = visible ? '' : 'none'; }
+function show(d, sel, visible){ showEl(d.querySelector(sel), visible); }
+function qf(row, f){
+  if (f.sel === 'p'){
+    var ps = row.querySelectorAll('p');
+    for (var i = 0; i < ps.length; i++){
+      if (!ps[i].classList.contains('price') && !ps[i].classList.contains('from')) return ps[i];
+    }
+    return null;
+  }
+  return row.querySelector(f.sel);
+}
+function setRowField(rowEl, f, row){
+  if (f.kind === 'ownText'){
+    var doneOt = false;
+    for (var oi = 0; oi < rowEl.childNodes.length; oi++){
+      var ond = rowEl.childNodes[oi];
+      if (ond.nodeType === 3 && ond.textContent.trim()){ ond.textContent = row[f.k]; doneOt = true; break; }
+    }
+    if (!doneOt) rowEl.insertBefore(rowEl.ownerDocument.createTextNode(row[f.k]), rowEl.firstChild);
+    return;
+  }
+  var el = qf(rowEl, f); if (!el) return;
+  if (f.kind === 'ns'){
+    el.innerHTML = esc(row[f.k]) + (row.d ? '<small>' + esc(row.d) + '</small>' : '');
+  } else if (f.kind === 'liName' || f.kind === 'mt'){
+    var done = false;
+    for (var i = 0; i < el.childNodes.length; i++){
+      var nd = el.childNodes[i];
+      if (nd.nodeType === 3 && nd.textContent.trim()){ nd.textContent = row[f.k]; done = true; break; }
+    }
+    if (!done) el.insertBefore(el.ownerDocument.createTextNode(row[f.k]), el.firstChild);
+  } else {
+    el.textContent = row[f.k] || '';
+    if (f.k === 'p') el.style.display = row[f.k] ? '' : 'none';
+  }
+}
+var rowTpl = null;
+var photoURL = null;
+/* grouped rows (CFG.groupSel): a row element ("shell") may hold several
+   independent text groups (e.g. 28: one row with two .tx panels). Items
+   are the groups; shells keep their non-group children (photos etc.)
+   and are filled in order, up to each shell's original group count.
+   Extra items overflow into clones of the last shell. */
+var groupState = null;
+function renderListGrouped(d){
+  var conts = d.querySelectorAll(CFG.containerSel);
+  var cont = conts[CFG.containerIdx || 0]; if (!cont) return;
+  var liveShells = [];
+  cont.querySelectorAll(CFG.rowSel).forEach(function(r){ if (!r.closest('thead')) liveShells.push(r); });
+  if (!rowTpl && liveShells.length) rowTpl = liveShells[0].cloneNode(true);
+  if (!groupState && liveShells.length){
+    var defs = liveShells.map(function(sh){
+      var skel = sh.cloneNode(true);
+      var cap = 0, idx = -1, gtpl = null;
+      Array.prototype.slice.call(sh.children).forEach(function(c, i){
+        if (c.matches(CFG.groupSel)){ cap++; if (idx < 0) idx = i; }
+      });
+      Array.prototype.slice.call(skel.children).forEach(function(c){
+        if (c.matches(CFG.groupSel)) c.remove();
+      });
+      var g0 = sh.querySelector(CFG.groupSel);
+      if (g0) gtpl = g0.cloneNode(true);
+      return {skel: skel, cap: Math.max(cap, 1), idx: idx < 0 ? skel.children.length : idx, gtpl: gtpl};
+    });
+    var firstG = null;
+    defs.forEach(function(df){ if (!firstG && df.gtpl) firstG = df.gtpl; });
+    groupState = {defs: defs, gtpl: firstG};
+  }
+  var shellParent = liveShells.length ? liveShells[0].parentNode : cont;
+  var anchor = liveShells.length ? liveShells[liveShells.length - 1].nextSibling : null;
+  if (anchor && anchor.parentNode !== shellParent) anchor = null;
+  liveShells.forEach(function(s){ s.remove(); });
+  if (!on('t-items') || !groupState || !groupState.gtpl) return;
+  function buildShell(def, assigned){
+    var sh = def.skel.cloneNode(true);
+    assigned.forEach(function(row, k){
+      var g = groupState.gtpl.cloneNode(true);
+      CFG.fields.forEach(function(f){ setRowField(g, f, row); });
+      var ref = sh.children[Math.min(def.idx + k, sh.children.length)] || null;
+      sh.insertBefore(g, ref);
+    });
+    return sh;
+  }
+  var items = listData.slice();
+  for (var di = 0; di < groupState.defs.length && items.length; di++){
+    var take = items.splice(0, groupState.defs[di].cap);
+    if (take.length) shellParent.insertBefore(buildShell(groupState.defs[di], take), anchor);
+  }
+  var lastDef = groupState.defs[groupState.defs.length - 1];
+  while (items.length){
+    var take2 = items.splice(0, lastDef.cap);
+    shellParent.insertBefore(buildShell(lastDef, take2), anchor);
+  }
+}
+function renderList(d){
+  if (CFG.groupSel){ renderListGrouped(d); return; }
+  /* absorbSel: the fixed row that looks like an item (e.g. 入会金) is
+     removed from its original place; it is rendered as a normal item */
+  if (CFG.absorbSel) d.querySelectorAll(CFG.absorbSel).forEach(function(e){ e.remove(); });
+  var conts = d.querySelectorAll(CFG.containerSel);
+  var cont = conts[CFG.containerIdx || 0]; if (!cont) return;
+  var liveRows = [];
+  cont.querySelectorAll(CFG.rowSel).forEach(function(r){ if (!r.closest('thead')) liveRows.push(r); });
+  if (!rowTpl && liveRows.length) rowTpl = liveRows[0].cloneNode(true);
+  var rowParent = liveRows.length ? liveRows[0].parentNode : cont;
+  var anchor = liveRows.length ? liveRows[liveRows.length - 1].nextSibling : null;
+  if (anchor && anchor.parentNode !== rowParent) anchor = null;
+  liveRows.forEach(function(r){ r.remove(); });
+  if (on('t-items') && rowTpl){
+    listData.forEach(function(row, ri){
+      var el = rowTpl.cloneNode(true);
+      CFG.fields.forEach(function(f){ setRowField(el, f, row); });
+      /* badgeSel: number badges are automatic, following the row
+         position (01, 02, ...) - they are not editable text */
+      if (CFG.badgeSel){
+        var b = el.querySelector(CFG.badgeSel);
+        if (b) b.textContent = String(ri + 1).padStart(2, '0');
+      }
+      if (anchor) rowParent.insertBefore(el, anchor); else rowParent.appendChild(el);
+    });
+  }
+}
+function apply(){
+  var d = doc(); if (!d || !d.body || !d.querySelector('h1')) return;
+  sizeSpacer(d);
+  /* the workshop decide band belongs to the standalone sample page only;
+     it must never appear inside the order preview (already ordering) */
+  var kd = d.getElementById('koboDecide');
+  if (kd) kd.style.display = 'none';
+  var cb = d.getElementById('koboColorBar');
+  if (cb) cb.style.display = 'none';
+  /* color pattern */
+  var rootEl = d.documentElement;
+  var pat = CFG.patterns[curPattern];
+  Object.keys(CFG.roles).forEach(function(role){
+    var vs = CFG.roles[role]; if (!vs || !vs.length) return;
+    vs.forEach(function(v){ rootEl.style.setProperty(v, pat ? (pat[role] || '') : ''); });
+  });
+  /* per-sample pattern fixes: dual-use bands / fixed-color elements whose
+     colors cannot follow the pattern through vars alone (non-orig only) */
+  var fixEl = d.getElementById('pvFix');
+  if (CFG.fixes && CFG.fixes.length){
+    if (!fixEl){ fixEl = d.createElement('style'); fixEl.id = 'pvFix'; d.head.appendChild(fixEl); }
+    fixEl.textContent = pat ? CFG.fixes.map(function(f){
+      return f.replace(/\{(\w+)\}/g, function(m, k){ return pat[k] || m; });
+    }).join('\n') : '';
+  } else if (fixEl){ fixEl.textContent = ''; }
+  /* name (only rewritten once the user actually edits it, so the
+     sample's styled logo/name stays untouched until then) */
+  var name = val('f-name');
+  var nameEl = d.querySelector(CFG.nameSel);
+  showEl(nameEl, on('t-name'));
+  if (nameEl && name && name !== CFG.initName) nameEl.textContent = name;
+  var foot = d.querySelectorAll('footer p');
+  if (foot[0]){ foot[0].style.display = on('t-name') ? '' : 'none'; if (name) foot[0].textContent = name; }
+  /* catch copy */
+  var catchEl = d.querySelector(CFG.catchSel);
+  showEl(catchEl, on('t-catch'));
+  var catchVal = val('f-catch');
+  if (catchEl && catchVal !== CFG.initCatch) catchEl.innerHTML = catchVal.split('\n').map(esc).join('<br>');
+  /* lead */
+  if (CFG.leadSel){
+    var leadEl = d.querySelector(CFG.leadSel);
+    showEl(leadEl, on('t-lead'));
+    var leadVal = val('f-lead');
+    if (CFG.leadJoin){
+      /* the text was extracted from several paragraphs: put it back
+         into the first one and hide the rest, so both stay editable */
+      var leadEls = d.querySelectorAll(CFG.leadSel);
+      if (leadEls.length && leadVal !== CFG.initLead){
+        leadEls[0].innerHTML = leadVal.split('\n').map(esc).join('<br>');
+        for (var li2 = 1; li2 < leadEls.length; li2++) leadEls[li2].style.display = 'none';
+      }
+    } else if (leadEl && leadVal !== CFG.initLead) leadEl.textContent = leadVal;
+  }
+  /* facts */
+  if (CFG.factsSel){ show(d, CFG.factsSel, on('t-facts')); setText(d, CFG.factsSel, val('f-facts')); }
+  /* tel: every tel link + the info table's phone row */
+  var tel = val('f-tel');
+  var digits = tel.replace(/[^0-9]/g, '');
+  d.querySelectorAll('a[href^="tel:"]').forEach(function(a){
+    a.setAttribute('href', 'tel:' + digits);
+    if (/[0-9]/.test(a.textContent)) a.textContent = a.textContent.replace(/[0-9][0-9\-]+/, tel);
+    a.style.display = on('t-tel') ? '' : 'none';
+  });
+  /* section note */
+  if (CFG.listNoteSel){ show(d, CFG.listNoteSel, on('t-listnote')); setText(d, CFG.listNoteSel, val('f-listnote')); }
+  /* sub section (whole-section toggle) */
+  if (CFG.subSel){
+    var subs = d.querySelectorAll(CFG.subSel);
+    showEl(subs[CFG.subIdx || 0], on('t-sub'));
+  }
+  /* list */
+  renderList(d);
+  /* photo: applied AFTER renderList, to every img in the preview.
+     A photo that lives inside a repeatable row is duplicated by row
+     cloning, so all copies follow the one photo toggle / replacement
+     (the form has a single photo field). */
+  d.querySelectorAll('img').forEach(function(im){
+    if (im.hasAttribute('data-koboframe')) return; /* added photo frames are independent */
+    var wrap = im.closest('.photo') || im.closest('.ph') || im.closest('.hero-photo') || im;
+    showEl(wrap, on('t-photo'));
+    if (photoURL) im.src = photoURL;
+  });
+  /* info */
+  if (CFG.infoTextSel){
+    var it = qHost(d, CFG.infoTextSel);
+    showEl(it, on('t-infotext'));
+    if (it) it.textContent = val('f-infotext');
+  } else {
+    var itbl = qHost(d, CFG.infoSecSel + ' table');
+    if (itbl){
+      itbl.querySelectorAll('tr').forEach(function(tr){
+        var th = tr.querySelector('th'), td = tr.querySelector('td');
+        if (!th || !td) return;
+        var label = th.textContent.trim();
+        if (label === '電話'){
+          tr.style.display = on('t-tel') ? '' : 'none';
+          td.textContent = tel;
+          return;
+        }
+        var idx = CFG.infoLabels.indexOf(label);
+        if (idx >= 0){
+          tr.style.display = on('t-info' + idx) ? '' : 'none';
+          td.textContent = val('f-info' + idx);
+        }
+      });
+    }
+  }
+  /* extras: fixed texts that are editable here */
+  (CFG.extras || []).forEach(function(ex, j){
+    var els = d.querySelectorAll(ex.sel);
+    var el = els[ex.idx || 0]; if (!el) return;
+    el.style.display = on('t-x' + j) ? '' : 'none';
+    var v = val('f-x' + j);
+    if (v !== CFG.extrasInit[j]) el.textContent = v;
+  });
+  /* footer: rebuilt from the same inputs as the info table, so the
+     address / phone / shop name never need to be typed twice */
+  if (CFG.footerLines && CFG.footerLines.length){
+    CFG.footerLines.forEach(function(fl){
+      var el = foot[fl.i]; if (!el) return;
+      /* {N} is the name as the preview itself shows it: the form value
+         can differ from the name element's text (e.g. a genre prefix
+         like 整体院 lives only in the footer line / form value) */
+      var dispName = (nameEl && nameEl.textContent.trim()) || name || CFG.initName;
+      var s = fl.tpl.split('{N}').join(dispName).split('{T}').join(tel);
+      s = s.replace(/\{A(\d+)(p?)\}/g, function(m, jj, pp){
+        var v = val('f-info' + jj);
+        if (!v) return '';
+        v = v.split(' ・ ')[0];
+        if (pp) v = v.replace(/（[^）]*）\s*$/, '');
+        return v;
+      });
+      el.textContent = s;
+    });
+  }
+  /* extra sections (news / faq / link): each topic is its OWN section,
+     classed after the host page's own sections, so the spacing rhythm,
+     heading treatment and background sequence follow the page itself.
+     The old build put all three topics into one block in the list
+     section's class: the headings sat 0px apart, the block merged with
+     the list section (same background) and the link looked like plain
+     text (2026-11-22 restyle, user instruction). news and link take the
+     info (prose) section's class; faq takes the list section's class,
+     since its rows are clones of the list rows. */
+  ['extraNews', 'extraFaq', 'extraLink', 'extraSec'].forEach(function(id){
+    var o = d.getElementById(id); if (o) o.remove();
+  });
+  var xListSec = d.querySelector(CFG.follow.filter(function(p){ return p[0] === 'fs-list'; })[0][1]);
+  var xInfoSec = qHost(d, CFG.infoSecSel);
+  var proseCls = (xInfoSec && xInfoSec.className) || (xListSec && xListSec.className) || '';
+  var listCls = (xListSec && xListSec.className) || proseCls;
+  /* if the list element is a layout container (its class means grid /
+     flex), that class cannot dress a section: the faq block would
+     become a grid/flex box itself (type 40's bento). Fall back to the
+     prose class there. */
+  if (xListSec && listCls === xListSec.className){
+    var ld = d.defaultView.getComputedStyle(xListSec).display;
+    if (ld === 'grid' || ld === 'inline-grid' || ld === 'flex' || ld === 'inline-flex') listCls = proseCls;
+  }
+  /* the extras' headings must carry the page's own title treatment.
+     A bare <h2> only picks it up where the section class itself styles
+     h2; where the title lives in a wrapper (type 05's .sec-title) or
+     the copied class has no direct h2 rule (types 07/12/28/40/50), the
+     bare h2 fell back to a generic 24px. So the heading is derived
+     from the host section's title heading: titleRef finds it (the
+     first heading that is not inside a repeated row item), and
+     extraHead either clones its wrapper (when the wrapper is a pure
+     heading block, decoration included) or copies the title's
+     computed typography onto the new h2 inline. */
+  function titleRef(sec){
+    if (!sec) return null;
+    var hs = sec.querySelectorAll('h1, h2, h3, h4');
+    for (var i = 0; i < hs.length; i++){
+      var h = hs[i];
+      var root = h;
+      while (root.parentNode && root.parentNode !== sec) root = root.parentNode;
+      var item = false;
+      for (var j = 0; j < sec.children.length; j++){
+        var c = sec.children[j];
+        if (c !== root && c.tagName === root.tagName && c.className === root.className && c.querySelector('h1, h2, h3, h4')){ item = true; break; }
+      }
+      if (item) continue;
+      var wrap = h;
+      while (wrap.parentNode && wrap.parentNode !== sec && wrap.parentNode.textContent.trim() === h.textContent.trim()) wrap = wrap.parentNode;
+      return {h: h, wrap: wrap};
+    }
+    return null;
+  }
+  function extraHead(hostSec, altSec, rawText){
+    var ref = titleRef(hostSec) || titleRef(altSec);
+    if (!ref) return '<h2>' + esc(rawText) + '</h2>';
+    if (ref.wrap !== ref.h){
+      var c = ref.wrap.cloneNode(true);
+      c.querySelectorAll('[id]').forEach(function(n){ n.removeAttribute('id'); });
+      var ch = c.querySelector('h1, h2, h3, h4');
+      if (ch) ch.textContent = rawText;
+      return c.outerHTML;
+    }
+    var cs = d.defaultView.getComputedStyle(ref.h);
+    var st = 'font-size:' + cs.fontSize + ';line-height:' + cs.lineHeight +
+      ';font-family:' + cs.fontFamily + ';font-weight:' + cs.fontWeight +
+      ';letter-spacing:' + cs.letterSpacing + ';color:' + cs.color +
+      ';margin-top:' + cs.marginTop + ';margin-bottom:' + cs.marginBottom;
+    return '<h2 style="' + st + '">' + esc(rawText) + '</h2>';
+  }
+  function addExtraSec(id, cls, html){
+    var s = d.createElement('section');
+    s.className = cls;
+    s.id = id;
+    s.innerHTML = html;
+    if (xInfoSec && xInfoSec.parentNode) xInfoSec.parentNode.insertBefore(s, xInfoSec);
+    return s;
+  }
+  if (on('t-news')){
+    addExtraSec('extraNews', proseCls,
+      extraHead(xInfoSec, xListSec, val('f-newsT')) + '<p>' + esc(val('f-newsB')) + '</p>');
+  }
+  if (on('t-faq')){
+    var faqSec = addExtraSec('extraFaq', listCls,
+      extraHead(xListSec, xInfoSec, 'よくある質問') + '<div id="extraFaqRows"></div>');
+    if (rowTpl){
+      var holder = faqSec.querySelector('#extraFaqRows');
+      faqData.forEach(function(f){
+        var el = rowTpl.cloneNode(true);
+        CFG.fields.forEach(function(fd){
+          var v = fd.k === 'n' ? f.q : (fd.k === 'd' ? f.a : '');
+          var rr = {}; rr[fd.k] = v; rr.d = f.a;
+          setRowField(el, fd, rr);
+        });
+        /* faq questions are sentences, not item names: let the name
+           element wrap rather than keep the list rows' nowrap */
+        var nameFd = null;
+        CFG.fields.forEach(function(fd){ if (fd.k === 'n') nameFd = fd; });
+        if (nameFd && nameFd.sel){
+          var nel = qf(el, nameFd);
+          if (nel) nel.style.whiteSpace = 'normal';
+        }
+        if (CFG.badgeSel){
+          var bb = el.querySelector(CFG.badgeSel);
+          if (bb) bb.remove();
+        }
+        holder.appendChild(el);
+      });
+    }
+  }
+  if (on('t-link')){
+    addExtraSec('extraLink', proseCls,
+      '<p><a href="' + esc(val('f-linkU')) + '" target="_blank" rel="noopener" style="color:var(' + CFG.accentVar + ');text-decoration:underline;text-underline-offset:3px;font-weight:600">' + esc(val('f-linkT')) + '</a></p>');
+  }
+  /* added photo frames */
+  renderFrames(d);
+  updatePhotoTotal();
+}
+/* running total of the photos to be sent (count + approximate size),
+   always visible in the photo-frame fieldset so the customer never
+   learns a sending limit only at the send step (2026-11-22). */
+function updatePhotoTotal(){
+  var el = document.getElementById('photoTotal');
+  if (!el) return;
+  var n = 0, bytes = 0;
+  var pin = document.getElementById('f-photo');
+  if (pin && pin.files && pin.files[0]){ n++; bytes += pin.files[0].size; }
+  framesData.forEach(function(fr){
+    fr.files.forEach(function(f){ if (f){ n++; bytes += f.size; } });
+  });
+  el.textContent = '写真の合計：' + n + '枚（今 約' + (bytes / 1048576).toFixed(1) + 'MB／上限100MBまで）';
+}
+/* ---------- preview device tabs ---------- */
+var pvMode = 'phone';
+function layoutPreview(){
+  var frame = document.getElementById('pvframe');
+  var w = frame.clientWidth;
+  if (pvMode === 'pc'){
+    var s = w / 1280;
+    pv.style.width = '1280px';
+    pv.style.height = '860px';
+    pv.style.transform = 'scale(' + s + ')';
+    frame.style.height = (860 * s) + 'px';
+  } else {
+    pv.style.width = '100%';
+    pv.style.height = '640px';
+    pv.style.transform = '';
+    frame.style.height = '';
+  }
+  sizeSpacer();
+}
+document.getElementById('tabPhone').addEventListener('click', function(){
+  pvMode = 'phone';
+  this.classList.add('sel'); document.getElementById('tabPc').classList.remove('sel');
+  layoutPreview();
+});
+document.getElementById('tabPc').addEventListener('click', function(){
+  pvMode = 'pc';
+  this.classList.add('sel'); document.getElementById('tabPhone').classList.remove('sel');
+  layoutPreview();
+});
+window.addEventListener('resize', layoutPreview);
+
+/* spacer at the end of the preview document, so any section can be
+   scrolled to the very top of the preview frame (preview copy only).
+   It carries a back-to-top button so the space reads as intentional;
+   the button returns BOTH the preview and the form to the top
+   (scroll positions only - entered content is never touched). */
+function sizeSpacer(d){
+  d = d || doc(); if (!d || !d.body) return;
+  var sp = d.getElementById('pvSpacer');
+  if (!sp){
+    sp = d.createElement('div'); sp.id = 'pvSpacer';
+    sp.style.cssText = 'display:flex;justify-content:center;align-items:flex-start;padding-top:34px;box-sizing:border-box';
+    var btn = d.createElement('button');
+    btn.id = 'pvTopBtn'; btn.type = 'button'; btn.textContent = '↑ 一番上に戻る';
+    btn.style.cssText = 'font-family:inherit;font-size:14px;letter-spacing:.18em;color:var(' + CFG.accentVar + ');background:transparent;border:1px solid var(' + CFG.accentVar + ');border-radius:999px;padding:11px 26px;cursor:pointer';
+    btn.addEventListener('click', function(){
+      pv.contentWindow.scrollTo({top: 0, behavior: 'smooth'});
+      window.scrollTo({top: 0, behavior: 'smooth'});
+      followCurrent = null;
+    });
+    sp.appendChild(btn);
+    d.body.appendChild(sp);
+  }
+  sp.style.height = Math.round(pv.clientHeight * 0.62) + 'px';
+}
+
+/* ---------- section follow: left scroll -> preview aligns its section to the top ---------- */
+var SECTION_MAP = CFG.follow;
+var followCurrent = null, followTimer = null;
+function previewScrollTo(sel){
+  var d = pv.contentDocument; if (!d) return;
+  var el = sel.indexOf('#extra') === 0 ? d.querySelector(sel) : qHost(d, sel); if (!el) return;
+  var w = pv.contentWindow;
+  var y = el.getBoundingClientRect().top + w.scrollY;
+  w.scrollTo({top: Math.max(0, y - 2), behavior: 'smooth'});
+}
+function followCheck(){
+  if (Date.now() < focusGuardUntil) return;
+  var cur = SECTION_MAP[0][0];
+  SECTION_MAP.forEach(function(pair){
+    var fs = document.getElementById(pair[0]);
+    if (fs && fs.getBoundingClientRect().top <= 90) cur = pair[0];
+  });
+  if (cur !== followCurrent){
+    followCurrent = cur;
+    for (var i = 0; i < SECTION_MAP.length; i++){
+      if (SECTION_MAP[i][0] === cur){ previewScrollTo(SECTION_MAP[i][1]); break; }
+    }
+  }
+}
+window.addEventListener('scroll', function(){
+  if (followTimer) return;
+  followTimer = setTimeout(function(){ followTimer = null; followCheck(); }, 120);
+}, {passive: true});
+
+pv.addEventListener('load', function(){ buildItems(); buildFaqs(); buildFrames(); apply(); layoutPreview(); });
+document.querySelectorAll('#orderForm input[type=text], #orderForm textarea').forEach(function(el){
+  el.addEventListener('input', apply);
+});
+var photoInput = document.getElementById('f-photo');
+if (photoInput){
+  photoInput.addEventListener('change', function(){
+    var f = this.files && this.files[0]; if (!f) return;
+    photoURL = URL.createObjectURL(f);
+    updatePhotoTotal();
+    var d = doc(); if (!d) return;
+    d.querySelectorAll('img').forEach(function(im){ if (!im.hasAttribute('data-koboframe')) im.src = photoURL; });
+  });
+}
+
+/* ---------- order flow: 確定 -> 確認画面 -> 保存 -> 決済 -> 自動送信 ----------
+   決済はモック決済ページ (mock-pay.html) へ進み、完了するとこのページへ戻る。
+   戻ったら、送信ボタンを別に押させることはせず、そのまま工房の受け口へ自動で送る。
+   受け口（Google Apps Script のWebアプリ）のURLは RECEIVER_URL に設定する。
+   未設定の間は試作品モードとして、送信の流れだけを再現する（実際の送信は行われない）。 */
+var RECEIVER_URL = '';
+var receiptNum = null;
+var summaryPairs = [];
+function genReceiptNum(){
+  var d = new Date();
+  var ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  return 'R' + ymd + '-' + String(Math.floor(1000 + Math.random() * 9000));
+}
+function idbOpen(){
+  return new Promise(function(res, rej){
+    var rq = indexedDB.open('koboOrderDB', 1);
+    rq.onupgradeneeded = function(){ rq.result.createObjectStore('photos', {keyPath: 'key'}); };
+    rq.onsuccess = function(){ res(rq.result); };
+    rq.onerror = function(){ rej(rq.error); };
+  });
+}
+function idbPut(rec){
+  return idbOpen().then(function(db){
+    return new Promise(function(res, rej){
+      var tx = db.transaction('photos', 'readwrite');
+      tx.objectStore('photos').put(rec);
+      tx.oncomplete = function(){ res(); };
+      tx.onerror = function(){ rej(tx.error); };
+    });
+  });
+}
+/* ---------- added photo frames (追加の写真枠) ----------
+   A frame holds 1-4 photos and can be moved up/down between the fixed
+   sections. Only frames move; the text sections keep their order.
+   blockOrder mixes section keys (strings) and frame objects.
+   (framesData / blockOrder / BLOCK_LABELS are declared at the top of
+   this script, before the first apply() call.) */
+function framePosLabel(fr){
+  var i = blockOrder.indexOf(fr);
+  if (i <= 0) return 'ページの先頭';
+  var prev = blockOrder[i - 1];
+  if (typeof prev === 'string') return (BLOCK_LABELS[prev] || '') + 'の後';
+  return '追加の写真枠 ' + (framesData.indexOf(prev) + 1) + 'の後';
+}
+function buildFrames(){
+  var box = document.getElementById('frameRows');
+  if (!box) return;
+  var lm = document.getElementById('frameLimit');
+  if (lm) lm.style.display = framesData.length >= FRAME_MAX ? 'block' : 'none';
+  box.innerHTML = '';
+  framesData.forEach(function(fr, fi){
+    var div = document.createElement('div');
+    div.className = 'rowbox';
+    var html = '<div class="frhead"><span class="t">追加の写真枠 ' + (fi + 1) + '</span><span class="frtools">' +
+      '<button type="button" data-fr-up="' + fi + '">↑ 上へ</button>' +
+      '<button type="button" data-fr-dn="' + fi + '">↓ 下へ</button>' +
+      '<button type="button" data-fr-del="' + fi + '">削除</button></span></div>';
+    html += '<label>枠の形（写真の枚数）</label><select data-fr-count="' + fi + '">' +
+      [1, 2, 3, 4].map(function(n){ return '<option value="' + n + '"' + (fr.count === n ? ' selected' : '') + '>' + n + '枚</option>'; }).join('') + '</select>';
+    for (var si = 0; si < fr.count; si++){
+      html += '<label>' + (si + 1) + '枚目</label><input type="file" accept="image/*" data-fr-file="' + fi + '-' + si + '">';
+    }
+    html += '<p class="hint">置く場所：' + framePosLabel(fr) + '（上下のボタンで動かせます）</p>';
+    div.innerHTML = html;
+    box.appendChild(div);
+  });
+  box.querySelectorAll('[data-fr-count]').forEach(function(sel){
+    sel.addEventListener('change', function(){
+      var fr = framesData[+sel.getAttribute('data-fr-count')];
+      var n = +sel.value;
+      while (fr.files.length > n){ var u = fr.urls.pop(); if (u) URL.revokeObjectURL(u); fr.files.pop(); }
+      while (fr.files.length < n){ fr.files.push(null); fr.urls.push(null); }
+      fr.count = n;
+      buildFrames(); apply();
+    });
+  });
+  box.querySelectorAll('[data-fr-file]').forEach(function(inp){
+    inp.addEventListener('change', function(){
+      var parts = inp.getAttribute('data-fr-file').split('-');
+      var fr = framesData[+parts[0]], si = +parts[1];
+      var f = inp.files && inp.files[0];
+      if (fr.urls[si]) URL.revokeObjectURL(fr.urls[si]);
+      fr.files[si] = f || null;
+      fr.urls[si] = f ? URL.createObjectURL(f) : null;
+      apply();
+    });
+  });
+  box.querySelectorAll('[data-fr-up]').forEach(function(btn){
+    btn.addEventListener('click', function(){ moveFrame(framesData[+btn.getAttribute('data-fr-up')], -1); });
+  });
+  box.querySelectorAll('[data-fr-dn]').forEach(function(btn){
+    btn.addEventListener('click', function(){ moveFrame(framesData[+btn.getAttribute('data-fr-dn')], 1); });
+  });
+  box.querySelectorAll('[data-fr-del]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var fr = framesData[+btn.getAttribute('data-fr-del')];
+      fr.urls.forEach(function(u){ if (u) URL.revokeObjectURL(u); });
+      framesData.splice(framesData.indexOf(fr), 1);
+      blockOrder.splice(blockOrder.indexOf(fr), 1);
+      buildFrames(); apply();
+    });
+  });
+}
+function moveFrame(fr, dir){
+  var i = blockOrder.indexOf(fr), j = i + dir;
+  if (i < 0 || j < 0 || j >= blockOrder.length) return;
+  blockOrder[i] = blockOrder[j]; blockOrder[j] = fr;
+  buildFrames(); apply();
+  focusFrameInPreview(fr);
+}
+/* after a frame is added or moved, scroll the preview so that frame is
+   on screen: without this the user cannot tell where the frame went
+   (2026-11-22, user instruction; no flash/highlight, by decision).
+   focusGuardUntil keeps the section-follow from immediately scrolling
+   the preview back when the click itself scrolled the form window. */
+var focusGuardUntil = 0;
+function focusFrameInPreview(fr){
+  var d = doc(); if (!d) return;
+  var sec = d.querySelector('.kobo-frames[data-fr-idx="' + framesData.indexOf(fr) + '"]');
+  if (!sec) return;
+  focusGuardUntil = Date.now() + 1000;
+  var w = pv.contentWindow;
+  var y = sec.getBoundingClientRect().top + w.scrollY;
+  w.scrollTo({top: Math.max(0, y - 8), behavior: 'smooth'});
+}
+/* when an added item (お知らせ / よくある質問 / リンク) is switched on:
+   move first, then show (2026-11-22, user instruction). The section is
+   rendered invisibly; if its place is outside the preview's view, the
+   preview scrolls there first and only then is the section revealed.
+   If the place is already in view, it simply appears there. */
+function revealExtraSection(u){
+  apply();
+  var d = doc(); if (!d) return;
+  var id = u === 'news' ? 'extraNews' : (u === 'faq' ? 'extraFaq' : (u === 'link' ? 'extraLink' : null));
+  var sec = id ? d.getElementById(id) : null;
+  if (!sec) sec = d.getElementById('extraNews') || d.getElementById('extraFaq') || d.getElementById('extraLink');
+  if (!sec) return;
+  var w = pv.contentWindow;
+  var r = sec.getBoundingClientRect();
+  if (r.top >= -2 && r.top < w.innerHeight) return; /* already in view */
+  sec.style.visibility = 'hidden';
+  focusGuardUntil = Date.now() + 1200;
+  var y = r.top + w.scrollY;
+  w.scrollTo({top: Math.max(0, y - 8), behavior: 'smooth'});
+  setTimeout(function(){ sec.style.visibility = ''; }, 480);
+}
+function renderFrames(d){
+  d.querySelectorAll('.kobo-frames').forEach(function(e){ e.remove(); });
+  if (!framesData.length) return;
+  var listPair = CFG.follow.filter(function(p){ return p[0] === 'fs-list'; })[0];
+  var anchors = {
+    hero: d.querySelector(CFG.heroSel),
+    list: listPair ? d.querySelector(listPair[1]) : null,
+    sub: CFG.subSel ? d.querySelectorAll(CFG.subSel)[CFG.subIdx || 0] : null,
+    info: qHost(d, CFG.infoSecSel),
+    extra: d.getElementById('extraNews') || d.getElementById('extraFaq') || d.getElementById('extraLink') || d.getElementById('extraSec')
+  };
+  var firstImg = d.querySelector('img');
+  var fallbackSrc = firstImg ? firstImg.getAttribute('src') : '';
+  var listSec = anchors.list;
+  blockOrder.forEach(function(tok){
+    if (typeof tok === 'string') return;
+    var fr = tok;
+    var sec = d.createElement('section');
+    sec.className = (listSec ? listSec.className : '') + ' kobo-frames';
+    sec.setAttribute('data-fr-idx', framesData.indexOf(fr));
+    sec.style.position = 'relative';
+    var cols = fr.count === 1 ? '1fr' : (fr.count === 3 ? '1fr 1fr 1fr' : '1fr 1fr');
+    var html = '<div style="display:grid;grid-template-columns:' + cols + ';gap:10px">';
+    for (var si = 0; si < fr.count; si++){
+      html += '<img data-koboframe="1" src="' + (fr.urls[si] || fallbackSrc) + '" style="width:100%;aspect-ratio:3/2;object-fit:cover;display:block" alt="">';
+    }
+    sec.innerHTML = html + '</div>';
+    /* small persistent number tag matching the form-side frame number,
+       so a frame can be told apart from the sample's own photos and
+       still be identified after it is moved (2026-11-22). */
+    var tag = d.createElement('span');
+    tag.className = 'kobo-fr-tag';
+    tag.textContent = '写真枠' + (framesData.indexOf(fr) + 1);
+    tag.style.cssText = 'position:absolute;top:8px;left:8px;z-index:6;background:rgba(20,18,14,.72);color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;padding:2px 9px;border-radius:999px;pointer-events:none';
+    sec.appendChild(tag);
+    var ti = blockOrder.indexOf(fr), anchor = null;
+    for (var k = ti + 1; k < blockOrder.length; k++){
+      var b = blockOrder[k];
+      if (typeof b === 'string' && anchors[b]){ anchor = anchors[b]; break; }
+    }
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(sec, anchor);
+    else {
+      var sp = d.getElementById('pvSpacer');
+      if (sp && sp.parentNode) sp.parentNode.insertBefore(sec, sp);
+      else d.body.appendChild(sec);
+    }
+  });
+}
+var addFrameBtn = document.getElementById('addFrame');
+if (addFrameBtn) addFrameBtn.addEventListener('click', function(){
+  if (framesData.length >= FRAME_MAX){
+    var lm = document.getElementById('frameLimit');
+    if (lm) lm.style.display = 'block';
+    return;
+  }
+  var fr = {count: 1, files: [null], urls: [null]};
+  framesData.push(fr);
+  var ei = blockOrder.indexOf('extra');
+  if (ei >= 0) blockOrder.splice(ei, 0, fr); else blockOrder.push(fr);
+  buildFrames(); apply();
+  focusFrameInPreview(fr);
+});
+
+function buildSummary(){
+  var items = [];
+  items.push(['色パターン', CFG.patNames[curPattern]]);
+  if (on('t-name')) items.push(['お店の名前', val('f-name')]);
+  if (on('t-catch')) items.push(['キャッチコピー', val('f-catch')]);
+  if (CFG.leadSel && on('t-lead')) items.push(['紹介文', val('f-lead')]);
+  if (CFG.factsSel && on('t-facts')) items.push(['特徴の一行', val('f-facts')]);
+  if (on('t-tel')) items.push(['電話番号', val('f-tel')]);
+  if (CFG.listNoteSel && on('t-listnote')) items.push([CFG.listLegend + 'の説明', val('f-listnote')]);
+  if (on('t-items')) listData.forEach(function(r, i){
+    items.push([CFG.listLegend + ' ' + (i + 1), FIELD_KEYS.map(function(k){ return r[k]; }).filter(function(x){ return x; }).join('／')]);
+  });
+  if (CFG.subSel) items.push([CFG.subLabel, on('t-sub') ? '入れる' : '入れない']);
+  if (CFG.infoTextSel){ if (on('t-infotext')) items.push(['案内', val('f-infotext')]); }
+  else CFG.infoLabels.forEach(function(lb, i){
+    if (on('t-info' + i)) items.push([lb, val('f-info' + i)]);
+  });
+  if (on('t-news')){ items.push(['お知らせの見出し', val('f-newsT')]); items.push(['お知らせの本文', val('f-newsB')]); }
+  if (on('t-faq')) faqData.forEach(function(f, i){ items.push(['よくある質問 ' + (i + 1), '質問：' + f.q + '／答え：' + f.a]); });
+  if (on('t-link')) items.push(['リンク', val('f-linkT') + '（' + val('f-linkU') + '）']);
+  framesData.forEach(function(fr, fi){
+    var sel = fr.files.filter(function(f){ return f; }).length;
+    items.push(['追加の写真枠 ' + (fi + 1), fr.count + '枚の枠（' + framePosLabel(fr) + '）／写真 ' + sel + '枚選択']);
+  });
+  (CFG.extras || []).forEach(function(ex, j){
+    if (on('t-x' + j)) items.push([CFG.extrasLabels[j], val('f-x' + j)]);
+  });
+  items.push(['写真', on('t-photo') ? (photoInput && photoInput.files[0] ? '選択済み' : '見本のまま') : '入れない']);
+  return items;
+}
+function collectPhotoRecs(){
+  var recs = [];
+  if (on('t-photo') && photoInput && photoInput.files && photoInput.files[0]){
+    var f = photoInput.files[0];
+    recs.push({key: receiptNum + '|0', num: receiptNum, slot: '写真', name: f.name, type: f.type, blob: f});
+  }
+  framesData.forEach(function(fr, fi){
+    fr.files.forEach(function(f, si){
+      if (!f) return;
+      recs.push({key: receiptNum + '|f' + fi + '-' + si, num: receiptNum,
+        slot: '追加の写真枠' + (fi + 1) + '（' + (si + 1) + '枚目）', name: f.name, type: f.type, blob: f});
+    });
+  });
+  return recs;
+}
+function saveOrder(){
+  var data = {
+    num: receiptNum,
+    ts: new Date().toISOString(),
+    sample: CFG.sample,
+    shop: CFG.initName,
+    patternName: CFG.patNames[curPattern],
+    frames: framesData.map(function(fr){ return {count: fr.count, pos: framePosLabel(fr)}; }),
+    summary: summaryPairs,
+    custName: val('f-custName'),
+    custMail: val('f-custMail')
+  };
+  try { localStorage.setItem('koboOrderV1', JSON.stringify(data)); } catch(e){}
+  return Promise.all(collectPhotoRecs().map(idbPut)).catch(function(){});
+}
+var termsBox = document.getElementById('termsBox');
+var agreeCheck = document.getElementById('agreeCheck');
+var payBtn = document.getElementById('payBtn');
+function termsCheck(){
+  if (termsBox.scrollTop + termsBox.clientHeight >= termsBox.scrollHeight - 10) agreeCheck.disabled = false;
+}
+termsBox.addEventListener('scroll', termsCheck);
+function payReady(){
+  var mailOk = /.+@.+\..+/.test(val('f-custMail'));
+  var ok = agreeCheck.checked && !!val('f-custName') && mailOk;
+  payBtn.disabled = !ok;
+  var ce = document.getElementById('custErr');
+  if (ce) ce.style.display = (agreeCheck.checked && (!val('f-custName') || !mailOk)) ? 'block' : 'none';
+}
+agreeCheck.addEventListener('change', payReady);
+document.getElementById('f-custName').addEventListener('input', payReady);
+document.getElementById('f-custMail').addEventListener('input', payReady);
+document.getElementById('backBtn').addEventListener('click', function(){
+  document.getElementById('confirmView').style.display = 'none';
+  document.getElementById('orderForm').scrollIntoView({behavior: 'smooth', block: 'start'});
+});
+payBtn.addEventListener('click', function(){
+  saveOrder().then(function(){
+    location.href = 'mock-pay.html?num=' + encodeURIComponent(receiptNum) + '&from=' + encodeURIComponent(location.pathname.split('/').pop());
+  });
+});
+
+/* 決済（モック）から戻ってきたら、送信ボタンを押させず、そのまま工房へ自動送信する。
+   送信の前に注文ファイル（ZIP）を端末内に作っておき、失敗した時は
+   そのファイルをダウンロードして送ってもらえるようにする。 */
+var sendState = { order: null, photos: [], zipBlob: null, zipName: '' };
+
+function idbAllPhotos(){
+  return idbOpen().then(function(db){
+    return new Promise(function(res, rej){
+      var rq = db.transaction('photos', 'readonly').objectStore('photos').getAll();
+      rq.onsuccess = function(){ res(rq.result || []); };
+      rq.onerror = function(){ rej(rq.error); };
+    });
+  }).catch(function(){ return []; });
+}
+function blobBytes(blob){ return blob.arrayBuffer().then(function(ab){ return new Uint8Array(ab); }); }
+function b64FromBytes(bytes){
+  var s = '', CH = 0x8000;
+  for (var i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(s);
+}
+/* ---------- ZIP (store / 無圧縮。写真はもともと圧縮済みの形式のため) ---------- */
+var CRC_TABLE = null;
+function crc32(bytes){
+  if (!CRC_TABLE){
+    CRC_TABLE = [];
+    for (var n = 0; n < 256; n++){
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      CRC_TABLE[n] = c >>> 0;
+    }
+  }
+  var crc = 0xFFFFFFFF;
+  for (var i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function zipStore(files){
+  var enc = new TextEncoder();
+  var parts = [], central = [], offset = 0;
+  function u16(v){ return [v & 0xFF, (v >>> 8) & 0xFF]; }
+  function u32(v){ return [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]; }
+  files.forEach(function(f){
+    var nameB = enc.encode(f.name);
+    var crc = crc32(f.bytes), size = f.bytes.length;
+    var local = new Uint8Array([].concat(
+      u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21),
+      u32(crc), u32(size), u32(size), u16(nameB.length), u16(0)));
+    parts.push(local, nameB, f.bytes);
+    var cen = new Uint8Array([].concat(
+      u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21),
+      u32(crc), u32(size), u32(size), u16(nameB.length), u16(0), u16(0),
+      u16(0), u16(0), u32(0), u32(offset)));
+    central.push(cen, nameB);
+    offset += local.length + nameB.length + size;
+  });
+  var cenSize = central.reduce(function(a, b){ return a + b.length; }, 0);
+  var end = new Uint8Array([].concat(
+    u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length),
+    u32(cenSize), u32(offset), u16(0)));
+  return new Blob(parts.concat(central, [end]), {type: 'application/zip'});
+}
+function photoExt(name, type){
+  var m = String(name || '').match(/\.([A-Za-z0-9]{2,5})$/);
+  if (m) return '.' + m[1].toLowerCase();
+  if (type === 'image/png') return '.png';
+  if (type === 'image/webp') return '.webp';
+  if (type === 'image/gif') return '.gif';
+  return '.jpg';
+}
+async function buildOrderZip(order, photos){
+  var meta = {
+    num: order.num, ts: order.ts, custName: order.custName || '', custMail: order.custMail || '',
+    sample: order.sample || '', shop: order.shop || '', patternName: order.patternName || '',
+    frames: order.frames || [], summary: order.summary || [],
+    photos: photos.map(function(p, i){
+      return {file: 'photos/' + String(i + 1).padStart(2, '0') + photoExt(p.name, p.type),
+        slot: p.slot, name: p.name, type: p.type, size: p.blob.size};
+    })
+  };
+  var lines = ['アーチデザイン工房 ご注文内容', '受付番号：' + order.num,
+    'お名前：' + meta.custName, 'メールアドレス：' + meta.custMail, '', '入力内容'];
+  (order.summary || []).forEach(function(it){ lines.push('・' + it[0] + '：' + it[1]); });
+  lines.push('', '写真：' + photos.length + '枚（このファイルの photos フォルダに入っています。画質は登録した通りのままです）');
+  var files = [
+    {name: 'order.json', bytes: new TextEncoder().encode(JSON.stringify(meta, null, 2))},
+    {name: 'order.txt', bytes: new TextEncoder().encode(lines.join('\n'))}
+  ];
+  for (var i = 0; i < photos.length; i++){
+    files.push({name: meta.photos[i].file, bytes: await blobBytes(photos[i].blob)});
+  }
+  return zipStore(files);
+}
+/* ---------- 受け口への送信（大きい時は写真を分けて送る） ---------- */
+function postToReceiver(obj){
+  return fetch(RECEIVER_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'text/plain;charset=utf-8'},
+    body: JSON.stringify(obj)
+  }).then(function(r){ return r.json(); }).then(function(j){
+    if (!j || !j.ok) throw new Error((j && j.error) || 'receiver error');
+    return j;
+  });
+}
+var CHUNK_BYTES = 4 * 1024 * 1024;
+async function sendToReceiver(order, photos){
+  if (!RECEIVER_URL){
+    /* 試作品モード：受け口のURLが未設定の間は、送信の流れだけを再現する */
+    await new Promise(function(res){ setTimeout(res, 1800); });
+    return {simulated: true};
+  }
+  var total = photos.reduce(function(a, p){ return a + p.blob.size; }, 0);
+  await postToReceiver({action: 'begin', num: order.num, custName: order.custName || '',
+    custMail: order.custMail || '', sample: order.sample || '', shop: order.shop || '',
+    patternName: order.patternName || '', frames: order.frames || [], summary: order.summary || [],
+    photoCount: photos.length, totalBytes: total});
+  var chunks = [], cur = [], curSize = 0;
+  photos.forEach(function(p){
+    if (cur.length && curSize + p.blob.size > CHUNK_BYTES){ chunks.push(cur); cur = []; curSize = 0; }
+    cur.push(p); curSize += p.blob.size;
+  });
+  if (cur.length) chunks.push(cur);
+  for (var seq = 0; seq < chunks.length; seq++){
+    var arr = [];
+    for (var i = 0; i < chunks[seq].length; i++){
+      var p = chunks[seq][i];
+      arr.push({slot: p.slot, name: p.name, type: p.type, data: b64FromBytes(await blobBytes(p.blob))});
+    }
+    await postToReceiver({action: 'chunk', num: order.num, seq: seq, photos: arr});
+  }
+  return postToReceiver({action: 'complete', num: order.num});
+}
+/* ---------- 画面の切り替えと自動送信の実行 ---------- */
+function showSendPanel(id){
+  ['sendView', 'doneView', 'sendErrView'].forEach(function(x){
+    var el = document.getElementById(x);
+    if (el) el.style.display = (x === id) ? 'block' : 'none';
+  });
+  var el = document.getElementById(id);
+  if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+async function runAutoSend(num){
+  var order = null;
+  try { var raw = localStorage.getItem('koboOrderV1'); if (raw) order = JSON.parse(raw); } catch(e){}
+  document.getElementById('sendNum').textContent = num;
+  document.getElementById('doneNum').textContent = num;
+  document.getElementById('errNum').textContent = num;
+  showSendPanel('sendView');
+  if (!order || order.num !== num){
+    document.getElementById('errLead').textContent = 'この端末・このブラウザに、ご入力いただいた内容が保存されていませんでした。入力した時と同じスマホ・同じブラウザで開き直してください。それでも送れない場合は、受付番号を公式LINEでお伝えください。工房で確認して、送信のご案内を送り直します。';
+    var dl = document.getElementById('dlZipBtn'); if (dl) dl.style.display = 'none';
+    var rt = document.getElementById('retrySendBtn'); if (rt) rt.style.display = 'none';
+    showSendPanel('sendErrView');
+    return;
+  }
+  sendState.order = order;
+  var all = await idbAllPhotos();
+  var photos = all.filter(function(r){ return r.num === num; });
+  photos.sort(function(a, b){ return a.key < b.key ? -1 : 1; });
+  sendState.photos = photos;
+  try { sendState.zipBlob = await buildOrderZip(order, photos); } catch(e){ sendState.zipBlob = null; }
+  sendState.zipName = '注文内容_' + num + '.zip';
+  try {
+    var res = await sendToReceiver(order, photos);
+    if (res && res.simulated){
+      document.getElementById('doneMailLine').style.display = 'none';
+      document.getElementById('doneSimNote').style.display = 'block';
+    }
+    showSendPanel('doneView');
+  } catch(e){
+    showSendPanel('sendErrView');
+  }
+}
+(function(){
+  var paid = new URLSearchParams(location.search).get('paid');
+  if (!paid) return;
+  runAutoSend(paid);
+})();
+document.getElementById('dlZipBtn').addEventListener('click', function(){
+  if (!sendState.zipBlob) return;
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(sendState.zipBlob);
+  a.download = sendState.zipName;
+  document.body.appendChild(a); a.click(); a.remove();
+});
+document.getElementById('retrySendBtn').addEventListener('click', function(){
+  var num = (sendState.order && sendState.order.num) || new URLSearchParams(location.search).get('paid');
+  if (num) runAutoSend(num);
+});
+
+document.getElementById('orderForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var err = document.getElementById('err');
+  if ((on('t-name') && !val('f-name')) || (on('t-tel') && !val('f-tel'))){ err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  summaryPairs = buildSummary();
+  if (!receiptNum) receiptNum = genReceiptNum();
+  document.getElementById('receiptNum').textContent = receiptNum;
+  document.getElementById('confirmSummary').innerHTML = summaryPairs.map(function(it){
+    return '<li>' + esc(it[0]) + '：' + esc(it[1]).replace(/\n/g, '<br>') + '</li>';
+  }).join('');
+  agreeCheck.checked = false;
+  agreeCheck.disabled = true;
+  payBtn.disabled = true;
+  termsBox.scrollTop = 0;
+  var cv = document.getElementById('confirmView');
+  cv.style.display = 'block';
+  cv.scrollIntoView({behavior: 'smooth', block: 'start'});
+  setTimeout(termsCheck, 60);
+});
+</script>
+</body>
+</html>
