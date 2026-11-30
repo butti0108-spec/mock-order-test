@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作りたいものは、どれですか｜アーチデザイン工房</title>
+<meta name="description" content="ウェブサイトは5,000円から、専用アプリは50,000円から、店舗予約システムは50万円。作りたいものを選ぶと、それぞれのページへ進みます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0052B5;--blue-deep:#003d87;--blue-dark:#0b2a52;--ink:#1d2733;--ink-dim:#5d6b7a;--line:#d7e2ee;--bg:#f4f8fc}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",sans-serif;line-height:1.8;letter-spacing:.03em}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+img{display:block;max-width:100%}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(16px,4vw,36px)}
+header{display:flex;align-items:center;gap:12px;padding:20px 0 4px}
+header img{height:46px;width:auto}
+header .brand{font-weight:900;font-size:17px;letter-spacing:.14em}
+header .brand small{display:block;font-size:11px;font-weight:700;color:var(--ink-dim);letter-spacing:.24em}
+.hero{text-align:center;padding:26px 0 6px}
+.hero h1{font-size:clamp(27px,6vw,42px);font-weight:900;letter-spacing:.05em;line-height:1.4}
+.hero p{margin-top:10px;color:var(--ink-dim);font-size:15px}
+/* 5・5・5 band: horizontal, wide */
+.band{margin-top:26px;background:linear-gradient(120deg,var(--blue) 0%,var(--blue-deep) 100%);border-radius:18px;color:#fff;display:flex;align-items:stretch;overflow:hidden;box-shadow:0 10px 28px rgba(0,61,135,.28)}
+.band .unit{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(16px,4vw,30px) 4px;text-align:center}
+.band .unit+.unit{border-left:1px solid rgba(255,255,255,.28)}
+.band .num{font-size:clamp(52px,13vw,104px);font-weight:900;line-height:1;letter-spacing:.01em}
+.band .num .u{font-size:.34em;font-weight:900;margin-left:.06em;letter-spacing:.04em}
+.band .cap{margin-top:8px;font-size:clamp(11px,2.6vw,14px);font-weight:700;letter-spacing:.08em;opacity:.92}
+.band .cap b{font-weight:900}
+/* choice cards */
+.choices{display:grid;gap:16px;margin-top:26px}
+.choice{display:flex;align-items:center;gap:clamp(14px,3.4vw,26px);background:#fff;border:2px solid var(--line);border-radius:16px;padding:clamp(18px,3.6vw,28px) clamp(16px,3.6vw,30px);transition:border-color .15s,transform .15s}
+.choice:hover{border-color:var(--blue);transform:translateY(-2px)}
+.choice .badge{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:clamp(76px,17vw,108px);height:clamp(76px,17vw,108px);border-radius:14px;background:var(--blue);color:#fff;line-height:1}
+.choice .badge .n{font-size:clamp(34px,8vw,50px);font-weight:900}
+.choice .badge .u{font-size:clamp(13px,3vw,17px);font-weight:900;margin-top:3px;letter-spacing:.06em}
+.choice.c2 .badge{background:#2e7d5b}
+.choice.c3 .badge{background:var(--blue-dark)}
+.choice .txt{flex:1;min-width:0}
+.choice h2{font-size:clamp(19px,4.6vw,25px);font-weight:900;letter-spacing:.04em;line-height:1.45}
+.choice .from{font-size:13px;font-weight:900;color:var(--blue);letter-spacing:.05em;margin-top:2px}
+.choice.c2 .from{color:#2e7d5b}
+.choice.c3 .from{color:var(--blue-dark)}
+.choice p.desc{font-size:14px;color:var(--ink-dim);margin-top:4px}
+.choice .arr{flex:none;font-size:clamp(22px,5vw,30px);font-weight:900;color:var(--blue)}
+/* closing / LINE */
+.closing{margin-top:30px;background:#e8f0fa;border-radius:16px;padding:24px clamp(16px,4vw,30px);text-align:center}
+.closing p{font-size:14.5px;max-width:32em;margin:0 auto}
+.closing a.line{display:inline-block;margin-top:14px;background:#06c755;color:#fff;font-weight:900;font-size:16px;border-radius:10px;padding:13px 30px}
+.closing a.line:hover{filter:brightness(.94)}
+footer{margin-top:40px;border-top:1px solid var(--line);padding:20px 0 36px;text-align:center}
+footer .sig{font-size:13px;color:var(--ink-dim)}
+footer .sig b{color:var(--ink);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img src="../brand/mark-only.png" alt="アーチデザイン工房のマーク">
+  <p class="brand"><small>アーチデザイン工房</small>ARCH DESIGN KOBO</p>
+</header>
+
+<section class="hero">
+  <h1>作りたいものは、どれですか</h1>
+  <p>料金の入口は、ぜんぶ「5」から始まります。作りたいものをタップしてください。</p>
+</section>
+
+<div class="band" aria-label="料金の入口は5から始まります">
+  <div class="unit"><span class="num">5<span class="u">千円</span></span><span class="cap">ウェブサイト</span></div>
+  <div class="unit"><span class="num">5<span class="u">万円</span></span><span class="cap">専用アプリ</span></div>
+  <div class="unit"><span class="num">5<span class="u">十万円</span></span><span class="cap">店舗予約システム</span></div>
+</div>
+
+<nav class="choices" aria-label="作りたいものを選ぶ">
+  <a class="choice c1" href="branch-web.html">
+    <span class="badge"><span class="n">5</span><span class="u">千円から</span></span>
+    <span class="txt">
+      <h2>ウェブサイトを作りたい</h2>
+      <span class="from">5,000円から</span>
+      <p class="desc">出来上がりの見本（型）から選んで、お店の内容を差し込むだけのホームページです。</p>
+    </span>
+    <span class="arr" aria-hidden="true">→</span>
+  </a>
+  <a class="choice c2" href="https://appkobo.ai-shin-ka.com/">
+    <span class="badge"><span class="n">5</span><span class="u">万円から</span></span>
+    <span class="txt">
+      <h2>専用アプリを作りたい</h2>
+      <span class="from">50,000円から</span>
+      <p class="desc">紙とデータの記録を、スマホの専用アプリに。お店の仕事に合わせた記録・集計の仕組みです。</p>
+    </span>
+    <span class="arr" aria-hidden="true">→</span>
+  </a>
+  <a class="choice c3" href="branch-reserve.html">
+    <span class="badge"><span class="n">5</span><span class="u">十万円</span></span>
+    <span class="txt">
+      <h2>店舗予約システムを作りたい</h2>
+      <span class="from">50万円（一式）</span>
+      <p class="desc">ホームページ＋予約ページ＋管理画面の一式。含まれる仕組みの一覧と、利用できるかの診断があります。</p>
+    </span>
+    <span class="arr" aria-hidden="true">→</span>
+  </a>
+</nav>
+
+<section class="closing">
+  <p>どれが合うか迷った時は、まず公式LINEへご連絡ください。お話を聞いて、合う形をご案内します。</p>
+  <a class="line" href="https://line.me/R/ti/p/@799qinao" target="_blank" rel="noopener">公式LINEで相談する</a>
+</section>
+
+<footer>
+  <p class="sig">～紙とデータの記録を、スマホの専用アプリに～<br><b>アーチデザイン工房</b>　Web交通誘導員　増渕 敦</p>
+</footer>
+</div>
+</body>
+</html>
