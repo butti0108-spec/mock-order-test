@@ -81,8 +81,8 @@
         /* 中身は先に読み込んでおく（開いた瞬間に白い空白が出ないようにするため） */
         if (!webWin.frame.getAttribute("src")) webWin.frame.setAttribute("src", "./web5000/index.html");
         if (!appWin.frame.getAttribute("src")) appWin.frame.setAttribute("src", "./appc/index.html");
-        document.getElementById("web5000-close").addEventListener("click", function () { closeWindow(webWin); });
-        document.getElementById("appc-close").addEventListener("click", function () { closeWindow(appWin); });
+        document.getElementById("web5000-close").addEventListener("click", function () { restoreTab = true; closeWindow(webWin); });
+        document.getElementById("appc-close").addEventListener("click", function () { restoreTab = true; closeWindow(appWin); });
 
         /* ---------- 右パネルの場所（タブ行の下） ---------- */
         var TAB_LABELS = ["ポートフォリオ", "Webページ作成", "専用アプリ作成", "小規模店舗予約システム"];
@@ -188,6 +188,7 @@
         }
         function openWindow(w) {
           if (openW && openW.w === w) return;
+          if (!preTabLabel) preTabLabel = selectedTabLabel();
           if (openW) { closeWindow(openW.w, function () { openWindow(w); }); return; }
           var id = ++transId;
           var r = panelRegion();
@@ -258,6 +259,11 @@
               document.documentElement.classList.remove("win-open");
               stopGuideSync();
               openW = null;
+              if (!next) {
+                if (restoreTab && preTabLabel && selectedTabLabel() !== preTabLabel) syncTabSelection(preTabLabel);
+                restoreTab = false;
+                preTabLabel = null;
+              }
               if (next) next();
             });
           }, 260);
@@ -286,6 +292,18 @@
           var bs = btn.parentElement.querySelectorAll("button");
           for (var i = 0; i < bs.length; i++) { if (TAB_LABELS.indexOf(norm(bs[i])) >= 0) found++; }
           return found >= 3;
+        }
+        var preTabLabel = null;
+        var restoreTab = false;
+        function selectedTabLabel() {
+          var bs = document.querySelectorAll("button");
+          for (var i = 0; i < bs.length; i++) {
+            if (!isTabButton(bs[i])) continue;
+            var t = norm(bs[i]);
+            if (TAB_LABELS.indexOf(t) < 0) continue;
+            if (bs[i].getAttribute("aria-selected") === "true" || bs[i].getAttribute("aria-pressed") === "true") return t;
+          }
+          return null;
         }
         function syncTabSelection(topicText) {
           var bs = document.querySelectorAll("button");
