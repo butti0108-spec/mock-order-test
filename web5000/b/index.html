@@ -402,11 +402,12 @@
         padding:13px 16px; margin-bottom:10px; cursor:pointer; font-family:inherit; color:var(--ink);
       }
       .plan-choice:hover, .plan-choice:focus-visible{ border-color:var(--orange); }
-      .plan-choice.sel{ border-color:var(--orange); background:#FBF1E4; }
+      .plan-choice.sel{ border-color:var(--orange); background:#F7E7D2; box-shadow:inset 0 0 0 1px var(--orange); }
+      .plan-choice.sel::after{ content:"選択中"; margin-left:auto; flex:none; align-self:center; background:var(--orange); color:#fff; font-size:12px; font-weight:700; border-radius:999px; padding:3px 10px; }
       #gateProceed[disabled]{ opacity:.45; }
       .plan-choice .pc-price{ font-family:"Shippori Mincho B1", serif; font-weight:800; font-size:1.25rem; white-space:nowrap; }
       .plan-choice .pc-price small{ font-size:.55em; }
-      .plan-choice .pc-name{ font-weight:900; white-space:nowrap; }
+      .plan-choice .pc-name{ font-weight:900; white-space:normal; }
       .plan-choice .pc-note{ font-size:14px; color:var(--ink-2); line-height:1.6; flex:1 1 100%; min-width:0; }
       .ct-finish-note{ font-size:1rem; line-height:1.7; color:var(--ink-2); margin:0 0 12px; }
       .ct-stack{ display:grid; gap:10px; }
@@ -2121,7 +2122,7 @@ header.site-head { display: none !important; }
         gateSel = { plan: null, domain: false };
         var h = '<p class="ct-label">プランを選んでください</p>';
         h += '<button type="button" class="plan-choice" data-gate-plan="p5000" aria-pressed="false"><span class="pc-price">5,000円<small>（税込）</small></span><span class="pc-name">まずは5,000円で作る</span><span class="pc-note">公開の作業だけのプラン。あとから直す時は、修正1回3,000円で工房が直します</span></button>';
-        h += '<button type="button" class="plan-choice" data-gate-plan="p50000" aria-pressed="false"><span class="pc-price">5,000円<small>（税込）</small></span><span class="pc-name">5,000円で作る＋編集し放題も希望する</span><span class="pc-note">お支払いは5,000円だけです。編集し放題（＋45,000円）は希望として受けて、受付のあとに決済リンクをお送りします。あとから自分で何回でも直せる形です（月額なし）</span></button>';
+        h += '<button type="button" class="plan-choice" data-gate-plan="p50000" aria-pressed="false"><span class="pc-price">5,000円<small>（税込）</small></span><span class="pc-name">編集し放題（＋45,000円）も希望する</span><span class="pc-note">お支払いは5,000円だけです。編集し放題（＋45,000円）は希望として受けて、受付のあとに決済リンクをお送りします。あとから自分で何回でも直せる形です（月額なし）</span></button>';
         h += '<p class="ct-label" style="margin-top:10px;">独自ドメインは、ご希望ですか</p>';
         h += '<button type="button" class="plan-choice" data-gate-domain="1" aria-pressed="false"><span class="pc-name">独自ドメインも希望する</span><span class="pc-note">別途5,000円です。希望として受けて、受付のあとに、ご希望の文字を伺います</span></button>';
         h += '<button type="button" class="ct-next" id="gateProceed" disabled style="margin-top:10px;">このプランで進める</button>';

@@ -191,6 +191,13 @@
           if (anim && anim.finished) anim.finished.then(once, once);
           setTimeout(once, fallbackMs);
         }
+        /* ポートフォリオのヘッダーのリンク（About/Works/Contact）は、窓が開いている間は出さない */
+        function setHeaderNav(hidden) {
+          Array.prototype.forEach.call(document.querySelectorAll("button"), function (b) {
+            var t = (b.textContent || "").replace(/\s+/g, " ").trim();
+            if (t === "About" || t === "Works" || t === "Contact") b.style.display = hidden ? "none" : "";
+          });
+        }
         function openWindow(w) {
           if (openW && openW.w === w) return;
           if (!preTabLabel) preTabLabel = selectedTabLabel();
@@ -204,6 +211,7 @@
           var row = r && r.row;
           w.el._ackGuide = null;
           openW = { w: w, faces: faces, col: col, row: row };
+          setHeaderNav(true);
           document.documentElement.classList.add("win-open");
           startGuideSync(w);
           postGuide(w);
@@ -265,6 +273,7 @@
               document.documentElement.classList.remove("win-open");
               stopGuideSync();
               openW = null;
+              if (!next) setHeaderNav(false);
               if (!next) {
                 if (restoreTab && preTabLabel && selectedTabLabel() !== preTabLabel) syncTabSelection(preTabLabel);
                 restoreTab = false;
