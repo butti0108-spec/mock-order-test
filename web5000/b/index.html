@@ -402,6 +402,8 @@
         padding:13px 16px; margin-bottom:10px; cursor:pointer; font-family:inherit; color:var(--ink);
       }
       .plan-choice:hover, .plan-choice:focus-visible{ border-color:var(--orange); }
+      .plan-choice.sel{ border-color:var(--orange); background:#FBF1E4; }
+      #gateProceed[disabled]{ opacity:.45; }
       .plan-choice .pc-price{ font-family:"Shippori Mincho B1", serif; font-weight:800; font-size:1.25rem; white-space:nowrap; }
       .plan-choice .pc-price small{ font-size:.55em; }
       .plan-choice .pc-name{ font-weight:900; white-space:nowrap; }
@@ -2112,6 +2114,51 @@ header.site-head { display: none !important; }
       var planGateDone = !!PRESET;
       var hearingDone = false;   /* 文章・画像の聞き取りが終わったかどうか（流れの順番の組み替え用） */
       var planGateShown = false;
+      /* プランの説明画面では、直す時の形（2択）と独自ドメインの希望を聞いて、
+         「このプランで進める」で初めて見本選びへ進む（本人の全体形） */
+      var gateSel = { plan: null, domain: false };
+      function gateHtml(){
+        gateSel = { plan: null, domain: false };
+        var h = '<p class="ct-label">プランを選んでください</p>';
+        h += '<button type="button" class="plan-choice" data-gate-plan="p5000" aria-pressed="false"><span class="pc-price">5,000円<small>（税込）</small></span><span class="pc-name">まずは5,000円で作る</span><span class="pc-note">公開の作業だけのプラン。あとから直す時は、修正1回3,000円で工房が直します</span></button>';
+        h += '<button type="button" class="plan-choice" data-gate-plan="p50000" aria-pressed="false"><span class="pc-price">5,000円<small>（税込）</small></span><span class="pc-name">5,000円で作る＋編集し放題も希望する</span><span class="pc-note">お支払いは5,000円だけです。編集し放題（＋45,000円）は希望として受けて、受付のあとに決済リンクをお送りします。あとから自分で何回でも直せる形です（月額なし）</span></button>';
+        h += '<p class="ct-label" style="margin-top:10px;">独自ドメインは、ご希望ですか</p>';
+        h += '<button type="button" class="plan-choice" data-gate-domain="1" aria-pressed="false"><span class="pc-name">独自ドメインも希望する</span><span class="pc-note">別途5,000円です。希望として受けて、受付のあとに、ご希望の文字を伺います</span></button>';
+        h += '<button type="button" class="ct-next" id="gateProceed" disabled style="margin-top:10px;">このプランで進める</button>';
+        return h;
+      }
+      function wireGate(proceed){
+        control.querySelectorAll("[data-gate-plan]").forEach(function(btn){
+          btn.addEventListener("click", function(){
+            gateSel.plan = btn.getAttribute("data-gate-plan");
+            control.querySelectorAll("[data-gate-plan]").forEach(function(x){
+              var on = x === btn;
+              x.classList.toggle("sel", on);
+              x.setAttribute("aria-pressed", on ? "true" : "false");
+            });
+            var gp = document.getElementById("gateProceed");
+            if (gp) gp.disabled = false;
+          });
+        });
+        var db = control.querySelector("[data-gate-domain]");
+        if (db) db.addEventListener("click", function(){
+          gateSel.domain = !gateSel.domain;
+          db.classList.toggle("sel", gateSel.domain);
+          db.setAttribute("aria-pressed", gateSel.domain ? "true" : "false");
+        });
+        var gp2 = document.getElementById("gateProceed");
+        if (gp2) gp2.addEventListener("click", function(){
+          if (!gateSel.plan) return;
+          state.plan = wishFromPlan(gateSel.plan);
+          state.selfEditOff = false;
+          if (gateSel.domain && state.options.indexOf("domain") < 0) state.options.push("domain");
+          planGateDone = true;
+          var p = PLANS[state.plan];
+          addDone("選んだプラン", p.price + " " + p.name);
+          if (gateSel.domain) addDone("ご希望", "独自ドメイン（別途5,000円）");
+          proceed(p);
+        });
+      }
       function renderPlanGate(){
         if (!planGateShown){
           planGateShown = true;
@@ -2120,26 +2167,16 @@ header.site-head { display: none !important; }
         }
         var ex = document.getElementById("readyPlanExplain");
         if (ex) ex.hidden = false;
-        var ghtml = '<p class="ct-label">プランを選んでください（タップで進みます）</p>';
-        ghtml += '<button type="button" class="plan-choice" data-gate-plan="p5000"><span class="pc-price">5,000円<small>（税込）</small></span><span class="pc-name">まずは5,000円で作る</span><span class="pc-note">公開の作業だけのプラン。あとから直す時は、修正1回3,000円で工房が直します</span></button>';
-        ghtml += '<button type="button" class="plan-choice" data-gate-plan="p50000"><span class="pc-price">5,000円<small>（税込）</small></span><span class="pc-name">5,000円で作る＋編集し放題も希望する</span><span class="pc-note">お支払いは5,000円だけです。編集し放題（＋45,000円）は希望として受けて、受付のあとに決済リンクをお送りします。あとから自分で何回でも直せる形です（月額なし）</span></button>';
-        control.innerHTML = ghtml;
-        control.querySelectorAll("[data-gate-plan]").forEach(function(btn){
-          btn.addEventListener("click", function(){
-            state.plan = wishFromPlan(btn.getAttribute("data-gate-plan"));
-            state.selfEditOff = false;
-            planGateDone = true;
-            var p = PLANS[state.plan];
-            var ex2 = document.getElementById("readyPlanExplain");
-            if (ex2) ex2.hidden = true;
-            var row = document.querySelector("#readyPlanRow dd");
-            if (row) row.textContent = p.price + "（税込）・" + p.name;
-            addDone("選んだプラン", p.price + " " + p.name);
-            addKun([p.price + "の「" + p.name + "」でいくね、ワンッ！",
-              "このプランで、見本を選んでいこう。"]);
-            if (stage === "select"){ showSelStep(1); renderSelControl(); }
-            else toSelect();   /* プランの次は見本選び（本人の全体形：プラン→見本→色→入力） */
-          });
+        control.innerHTML = gateHtml();
+        wireGate(function(p){
+          var ex2 = document.getElementById("readyPlanExplain");
+          if (ex2) ex2.hidden = true;
+          var row = document.querySelector("#readyPlanRow dd");
+          if (row) row.textContent = p.price + "（税込）・" + p.name;
+          addKun([p.price + "の「" + p.name + "」でいくね、ワンッ！",
+            "このプランで、見本を選んでいこう。"]);
+          if (stage === "select"){ showSelStep(1); renderSelControl(); }
+          else toSelect();
         });
         updateFreeBox();
       }
@@ -4893,9 +4930,15 @@ header.site-head { display: none !important; }
           '</div>';
         renderColorPicker();
         var fc = document.getElementById("fullConfirm");
-        var fhtml = '<p class="fc-label">' + GUIDE[guide].name + 'からの確認</p>' +
+        /* 色の画面は「色を変える」ことに絞る：プリセットの下に、場所ごとの項目をそのまま並べる。
+           金額の話はここには出さない（プランの説明とまとめの所で扱う） */
+        ensureCustomColors();
+        var fhtml = '<p class="fc-label">場所ごとに色を変える</p>' +
           '<div class="ct-stack">' +
-          '<button type="button" class="btn btn-line dc-choice" id="dcColor"><span class="dc-choice-name">色を細かく変える</span><span class="dc-choice-note">' + (colorCustomOn ? '設定中は無料。いまは場所ごとに選んだ色です' : '設定中は無料（公開後は修正1回3,000円）') + '</span></button>';
+          CUSTOM_BLOCKS.map(function(b){
+            var chip = customColors && customColors[b.key] ? '<span class="cu-place-color" style="background:' + customColors[b.key] + ';display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px;"></span>' : '';
+            return '<button type="button" class="btn btn-line dc-choice" data-dc-place="' + b.key + '"><span class="dc-choice-name">' + chip + b.label + 'を変える</span></button>';
+          }).join('');
         fhtml += '</div>';
         fc.innerHTML = fhtml;
         fc.hidden = false;
@@ -4914,7 +4957,20 @@ header.site-head { display: none !important; }
           addKun("了解クン！ ほかの見本も見てみよう。カードをタップすると、全体が見られるよ。");
           if (isNarrow()) closePanel();
         });
-        fc.querySelector("#dcColor").addEventListener("click", acceptCustom);
+        fc.querySelectorAll("[data-dc-place]").forEach(function(btn){
+          btn.addEventListener("click", function(){
+            var key = btn.getAttribute("data-dc-place");
+            var block = null;
+            CUSTOM_BLOCKS.forEach(function(b){ if (b.key === key) block = b; });
+            acceptCustom();
+            if (block){
+              addKun(["『" + esc(block.label) + "』だね、了解クン！どの色にする？",
+                "下の色の設定に出ている、大きな色のボタンから選んでね。",
+                "押すと、見本がその場で変わるよ。"]);
+              renderCustomColorControl(key);
+            }
+          });
+        });
         /* 色を決める場面では自由入力のボタンを隠し、対話欄を広く使う */
         updateFreeBox();
       }
@@ -5031,22 +5087,12 @@ header.site-head { display: none !important; }
               "あとから直す時の形が違うだけだから、作る見本はどっちでも同じだよ。"]);
           }
           [1, 2, 3].forEach(function(i){ document.getElementById("selStep" + i).hidden = true; });
-          var ghtml = '<p class="ct-label">プランを選んでください（タップで進みます）</p>';
-          ghtml += '<button type="button" class="plan-choice" data-gate-plan="p5000"><span class="pc-price">5,000円<small>（税込）</small></span><span class="pc-name">まずは5,000円で作る</span><span class="pc-note">公開の作業だけのプラン。あとから直す時は、修正1回3,000円で工房が直します</span></button>';
-          ghtml += '<button type="button" class="plan-choice" data-gate-plan="p50000"><span class="pc-price">5,000円<small>（税込）</small></span><span class="pc-name">5,000円で作る＋編集し放題も希望する</span><span class="pc-note">お支払いは5,000円だけです。編集し放題（＋45,000円）は希望として受けて、受付のあとに決済リンクをお送りします。あとから自分で何回でも直せる形です（月額なし）</span></button>';
-          control.innerHTML = ghtml;
-          control.querySelectorAll("[data-gate-plan]").forEach(function(btn){
-            btn.addEventListener("click", function(){
-              state.plan = wishFromPlan(btn.getAttribute("data-gate-plan"));
-              state.selfEditOff = false;
-              planGateDone = true;
-              var p = PLANS[state.plan];
-              addDone("選んだプラン", p.price + " " + p.name);
-              addKun([p.price + "の「" + p.name + "」でいくね、ワンッ！",
-                "じゃあ、見本を選んでいこう。まず、お店の種類を選んでね。"]);
-              showSelStep(1);
-              renderSelControl();
-            });
+          control.innerHTML = gateHtml();
+          wireGate(function(p){
+            addKun([p.price + "の「" + p.name + "」でいくね、ワンッ！",
+              "じゃあ、見本を選んでいこう。まず、お店の種類を選んでね。"]);
+            showSelStep(1);
+            renderSelControl();
           });
           updateFreeBox();
           return;
