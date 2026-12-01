@@ -59,5 +59,23 @@
     });
   })();
 </script>
+
+<script>
+/* リハーサル側の加工：殻から届いた案内役の選択を、Bへそのまま渡す */
+(function(){
+  var last = null;
+  function fwd(){
+    var f = document.querySelector("iframe");
+    if (f && f.contentWindow && last) { try { f.contentWindow.postMessage(last, "*"); } catch (e) {} }
+  }
+  window.addEventListener("message", function(e){
+    var d = e && e.data;
+    if (!d || d.type !== "kobo-guide") return;
+    last = d; fwd();
+    setTimeout(fwd, 300); setTimeout(fwd, 1000);
+  });
+  window.addEventListener("load", fwd);
+})();
+</script>
 </body>
 </html>

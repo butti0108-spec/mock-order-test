@@ -92,6 +92,22 @@
         // 右パネルの場所（タブ行の下）を実測して、窓はそこにだけ開く。
         var openWin = null;
         var kunHiddenEls = [];
+        var currentGuide = "kun";
+        document.addEventListener("click", function (e) {
+          var b = e.target && e.target.closest ? e.target.closest("button") : null;
+          if (!b) return;
+          var al = b.getAttribute("aria-label") || "";
+          var tx = b.textContent.replace(/\s+/g, " ").trim();
+          if (al === "クンと話す" || tx === "クン") currentGuide = "kun";
+          else if (al === "シロと話す" || tx === "シロ") currentGuide = "shiro";
+        }, true);
+        function postGuide(el) {
+          var fr = el.querySelector("iframe");
+          if (!fr || !fr.contentWindow) return;
+          var key = currentGuide === "shiro" ? "shiro-face-n6v7zakz.jpg" : "kun-face-ncjfx65d.jpg";
+          var face = (window.__IMG && window.__IMG[key]) || null;
+          try { fr.contentWindow.postMessage({ type: "kobo-guide", guide: currentGuide, face: face }, "*"); } catch (e) {}
+        }
         function panelRegion() {
           var tabs = document.querySelectorAll("button");
           var tab = null;
@@ -143,6 +159,7 @@
           else { el.style.left = "0"; el.style.top = "0"; el.style.width = "100%"; el.style.height = "100%"; }
           var faces = r && r.faces;
           var col = r && r.col;
+          postGuide(el);
           document.body.classList.add("seam-persp");
           document.documentElement.style.background = seamBg;
           document.body.style.background = seamBg;
@@ -154,6 +171,7 @@
           setTimeout(function () {
             el.style.visibility = "visible";
             el.style.pointerEvents = "auto";
+            postGuide(el);
             el.classList.add("sheet-in");
             if (faces) faces.style.visibility = "hidden";
             setTimeout(function () {

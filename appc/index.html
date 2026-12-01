@@ -1772,6 +1772,40 @@ p.kun-lead{color:#122a5c}
     bp.innerHTML = 'アプリのご相談・面談のご予約は、<a href="https://calendar.app.google/ZPfrdzgrSCGnCkaaA" target="_blank" rel="noopener">こちらの予約ページ</a>からお申し込みいただけます。';
     foot.appendChild(bp);
   }
+  /* リハーサル側の加工：案内役は殻の選択に合わせる。言い回しは両方で通用する形のまま、
+     名前（クン／シロ）と顔だけを差し替える */
+  var guideName = "クン";
+  var guideFace = null;
+  var kunFace = null;
+  function swapNameIn(root, from, to){
+    if (!root || from === to) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    while (walker.nextNode()) { if (walker.currentNode.nodeValue.indexOf(from) >= 0) nodes.push(walker.currentNode); }
+    nodes.forEach(function(n){ n.nodeValue = n.nodeValue.split(from).join(to); });
+  }
+  function applyGuideToRow(row){
+    if (guideName !== "クン") swapNameIn(row, "クン", guideName);
+    var img = row.querySelector ? row.querySelector("img.avatar") : null;
+    if (img) {
+      if (!kunFace) kunFace = img.src;
+      if (guideName === "シロ" && guideFace) img.src = guideFace;
+      else if (guideName === "クン" && kunFace) img.src = kunFace;
+    }
+  }
+  function applyGuide(name, face){
+    var from = guideName;
+    guideName = name;
+    if (face) guideFace = face;
+    var main = document.querySelector("main.content") || document.body;
+    swapNameIn(main, from, name);
+    document.querySelectorAll(".inline-answer .msg-kun").forEach(function(row){ applyGuideToRow(row); });
+  }
+  window.addEventListener("message", function(e){
+    var d = e && e.data;
+    if (!d || d.type !== "kobo-guide") return;
+    applyGuide(d.guide === "shiro" ? "シロ" : "クン", d.face || null);
+  });
   function harvestKunRows(fn){
     var before = new Set(Array.prototype.slice.call(chatBody.children));
     fn();
@@ -1795,7 +1829,7 @@ p.kun-lead{color:#122a5c}
   function fillBox(bar, rows){
     var box = boxFor(bar);
     box.innerHTML = "";
-    rows.forEach(function(n){ box.appendChild(n); });
+    rows.forEach(function(n){ applyGuideToRow(n); box.appendChild(n); });
     box.hidden = false;
   }
   function showQAList(bar){
@@ -1814,7 +1848,7 @@ p.kun-lead{color:#122a5c}
         var rows = harvestKunRows(function(){ askQA(i); });
         var box2 = boxFor(bar);
         box2.innerHTML = "";
-        rows.forEach(function(n){ box2.appendChild(n); });
+        rows.forEach(function(n){ applyGuideToRow(n); box2.appendChild(n); });
         var back = document.createElement("button");
         back.type = "button";
         back.className = "kun-bar";

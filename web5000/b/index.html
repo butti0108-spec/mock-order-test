@@ -7252,5 +7252,15 @@
       placePanel();
       applyDirWords();
     </script>
-  </body>
+  
+<script>
+/* リハーサル側の加工：入口（殻）で選んだ案内役に、Bの表示を合わせる */
+window.addEventListener("message", function(e){
+  var d = e && e.data;
+  if (!d || d.type !== "kobo-guide") return;
+  var g = d.guide === "shiro" ? "shiro" : "kun";
+  try { if (typeof setGuide === "function" && typeof guide !== "undefined" && guide !== g) setGuide(g); } catch (err) {}
+});
+</script>
+</body>
 </html>
