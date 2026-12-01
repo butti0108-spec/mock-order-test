@@ -748,7 +748,7 @@
    クンを開くボタンは出さない。テーマカラーはアプリの紺に合わせる。試作C正本は無変更。 */
 #kunPanel,#kunFab{display:none!important}
 .layout{grid-template-columns:minmax(0,1fr)!important}
-:root{--bg:#edf0f4;--accent:#33507e;--accent-strong:#122a5c;--accent-soft:#dde5ef;--ink:#1f2a3d;--ink-2:#46536a;--ink-3:#7d879c}
+:root{--bg:#edf0f4;--accent:#33507e;--accent-strong:#122a5c;--accent-soft:#dde5ef;--ink:#1f2a3d;--ink-2:#46536a;--ink-3:#7d879c;--surface:#ffffff;--surface-2:#e8eef6;--line:#c9d4e4;--chat-bg:#122a5c;--chat-bg-2:#1d3a6e;--chat-line:#33507e;--chat-ink:#f2f6fc;--chat-ink-2:#bcccdf;--kun-bubble:#eef3f9;--kun-bubble-ink:#1f2a3d;--user-bubble:#33507e}
 p.kun-lead{color:#122a5c}
 .inline-answer{margin:10px 0 6px}
 .inline-answer .kun-bar{margin-top:8px}
@@ -1763,6 +1763,15 @@ p.kun-lead{color:#122a5c}
 (function(){
   var chatBody = document.getElementById("chatBody");
   if (!chatBody || typeof askTopic !== "function") return;
+  /* リハーサル側の加工：アプリの着地点は相談（面談）。窓の中からも予約ページへ出られるようにする */
+  var foot = document.querySelector("footer.site-foot");
+  if (foot && !document.getElementById("appcBookingLine")) {
+    var bp = document.createElement("p");
+    bp.className = "note";
+    bp.id = "appcBookingLine";
+    bp.innerHTML = 'アプリのご相談・面談のご予約は、<a href="https://calendar.app.google/ZPfrdzgrSCGnCkaaA" target="_blank" rel="noopener">こちらの予約ページ</a>からお申し込みいただけます。';
+    foot.appendChild(bp);
+  }
   function harvestKunRows(fn){
     var before = new Set(Array.prototype.slice.call(chatBody.children));
     fn();

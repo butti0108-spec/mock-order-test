@@ -23,6 +23,11 @@
       .win { position: fixed; z-index: 9999; background: #FAF8F5; flex-direction: column; box-shadow: -4px 0 24px rgba(0,0,0,.14); }
       .win-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #fff; border-bottom: 1px solid #E5DED3; flex: none; }
       .win-back { flex: none; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 999px; background: #33302B; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+      .win-app { background: #EDF0F4; }
+      .win-bar-web { background: #FBF4E8; border-bottom-color: #EBDCC4; }
+      .win-bar-app { background: #E7EDF5; border-bottom-color: #C9D4E4; }
+      .win-back-web { background: #C67C2E; }
+      .win-back-app { background: #122a5c; }
       .win-pill { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; color: #fff; font-size: 13px; font-weight: 700; }
     </style>
     
@@ -38,18 +43,18 @@
          「ホームページを作りたい」を選んだ時（右の表示タブ「Webページ作成」を押した時も同じ）に、
          web5000/index.html を全画面オーバーレイで開く。web5000 の中身には触らない。 -->
     <div id="web5000-overlay" class="win" style="display:flex;visibility:hidden;pointer-events:none;left:0;top:0;width:100%;height:100%;">
-      <div class="win-bar">
-        <button id="web5000-close" class="win-back" type="button">← 対話に戻る</button>
+      <div class="win-bar win-bar-web">
+        <button id="web5000-close" class="win-back win-back-web" type="button">← 対話に戻る</button>
         <span class="win-pill" style="background:#C67C2E;">Webページ作成</span>
       </div>
       <iframe id="web5000-frame" title="Webページ作成（5,000円）の流れ" style="display:block;width:100%;flex:1;min-height:0;border:0;background:#FAF8F5;"></iframe>
     </div>
-    <div id="appc-overlay" class="win" style="display:flex;visibility:hidden;pointer-events:none;left:0;top:0;width:100%;height:100%;">
-      <div class="win-bar">
-        <button id="appc-close" class="win-back" type="button">← 対話に戻る</button>
+    <div id="appc-overlay" class="win win-app" style="display:flex;visibility:hidden;pointer-events:none;left:0;top:0;width:100%;height:100%;">
+      <div class="win-bar win-bar-app">
+        <button id="appc-close" class="win-back win-back-app" type="button">← 対話に戻る</button>
         <span class="win-pill" style="background:#122a5c;">専用アプリ作成</span>
       </div>
-      <iframe id="appc-frame" title="専用アプリ作成（試作C）の流れ" style="display:block;width:100%;flex:1;min-height:0;border:0;background:#FAF8F5;"></iframe>
+      <iframe id="appc-frame" title="専用アプリ作成（試作C）の流れ" style="display:block;width:100%;flex:1;min-height:0;border:0;background:#EDF0F4;"></iframe>
     </div>
     <script>
       (function () {
@@ -106,16 +111,20 @@
           el.style.width = r.width + "px";
           el.style.height = r.height + "px";
         }
+        function seamBgFor(el) {
+          return (typeof appcOverlay !== "undefined" && el === appcOverlay) ? "#EDF0F4" : "#FAF8F5";
+        }
         function seamOpen(el) {
+          var seamBg = seamBgFor(el);
           var r = panelRegion();
           if (r) placeWin(el, r);
           else { el.style.left = "0"; el.style.top = "0"; el.style.width = "100%"; el.style.height = "100%"; }
           var faces = r && r.faces;
           var col = r && r.col;
           document.body.classList.add("seam-persp");
-          document.documentElement.style.background = "#FAF8F5";
+          document.documentElement.style.background = seamBg;
           document.documentElement.classList.add("seam-active");
-          if (col) { col.style.perspective = "1400px"; col.style.background = "#FAF8F5"; }
+          if (col) { col.style.perspective = "1400px"; col.style.background = seamBg; }
           if (faces) faces.classList.add("sheet-out");
           openWin = { el: el, faces: faces, col: col };
           setTimeout(function () {
@@ -134,12 +143,13 @@
           }, 190);
         }
         function seamClose(el) {
+          var seamBg = seamBgFor(el);
           var faces = openWin && openWin.el === el ? openWin.faces : null;
           var col = openWin && openWin.el === el ? openWin.col : null;
           document.body.classList.add("seam-persp");
-          document.documentElement.style.background = "#FAF8F5";
+          document.documentElement.style.background = seamBg;
           document.documentElement.classList.add("seam-active");
-          if (col) { col.style.perspective = "1400px"; col.style.background = "#FAF8F5"; }
+          if (col) { col.style.perspective = "1400px"; col.style.background = seamBg; }
           el.classList.add("sheet-out");
           setTimeout(function () {
             if (faces) {
@@ -242,6 +252,23 @@
         // A側の状態は進めずにオーバーレイを開くので、閉じれば元の対話画面にそのまま戻れる。
         // 料金の詳細（ホームページ）にある「このプランで進める」も、Webの入口にする。
         // A側のWeb作成フローには進めず、web5000（試作B）を開く（内部で競合させない）。
+        // 押されたのが右の表示タブ行のボタンかどうか（タブ行には4つの話題が並ぶ）
+        function isTabButton(btn) {
+          if (!btn || !btn.parentElement) return false;
+          var labels = ["ポートフォリオ", "Webページ作成", "専用アプリ作成", "小規模店舗予約システム"];
+          var found = 0;
+          var bs = btn.parentElement.querySelectorAll("button");
+          for (var i = 0; i < bs.length; i++) {
+            if (labels.indexOf(normalizedText(bs[i])) >= 0) found++;
+          }
+          return found >= 3;
+        }
+        function syncTabSelection(topicText) {
+          var bs = document.querySelectorAll("button");
+          for (var i = 0; i < bs.length; i++) {
+            if (normalizedText(bs[i]) === topicText && isTabButton(bs[i])) { bs[i].click(); return; }
+          }
+        }
         function isWebPlanStart(node) {
           var btn = node && node.closest ? node.closest("button, a, [role='button']") : null;
           if (!btn || normalizedText(btn) !== "このプランで進める") return false;
@@ -267,9 +294,6 @@
               var wantWeb = tt === "Webページ作成" || tt === "ウェブページ作成";
               if ((wantWeb && cur === overlay) || (tt === "専用アプリ作成" && cur === appcOverlay)) return;
               if (wantWeb || tt === "専用アプリ作成") {
-                ev.preventDefault();
-                ev.stopPropagation();
-                if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
                 seamClose(cur);
                 if (wantWeb) setTimeout(function () { openWeb5000(""); }, 620);
                 else setTimeout(openAppc, 620);
@@ -284,18 +308,26 @@
           if (appcOverlay.style.visibility === "visible" && appcOverlay.contains(ev.target)) return;
           var abtn = findAppEntryButton(ev.target);
           if (abtn) {
+            var aTab = isTabButton(abtn);
             ev.preventDefault();
-            ev.stopPropagation();
-            if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+            if (!aTab) {
+              ev.stopPropagation();
+              if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+            }
             openAppc();
+            if (!aTab) syncTabSelection("専用アプリ作成");
             return;
           }
           var btn = findEntryButton(ev.target);
           if (!btn && !isWebPlanStart(ev.target)) return;
+          var wTab = btn ? isTabButton(btn) : false;
           ev.preventDefault();
-          ev.stopPropagation();
-          if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+          if (!wTab) {
+            ev.stopPropagation();
+            if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+          }
           openWeb5000(btn ? "" : webPlanQuery(ev.target));
+          if (btn && !wTab) syncTabSelection("Webページ作成");
         }, true);
       })();
     </script>
