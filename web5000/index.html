@@ -33,56 +33,42 @@
 </div>
 <script>
   (function () {
-    // 料金で選んだプランの引き継ぎ（?plan=...）を、そのままBへ渡す。
-    document.getElementById("bframe").setAttribute("src", "./b/index.html" + location.search);
-    var btn = document.getElementById("closeBtn");
+    /* 入口の殻。中身は試作B（./b/index.html）をそのまま表示する。
+       殻の仕事は3つだけ：プランの引き継ぎをBへ渡す、案内役の受け渡しを中継する、
+       ルートの窓の中で開かれた時は自分の帯を隠す（窓側のバーと二重にしない）。 */
+    var frame = document.getElementById("bframe");
+    frame.setAttribute("src", "./b/index.html" + location.search);
+
     var embedded = false;
-    try {
-      // ルート（試作A本体）のオーバーレイの中で開かれている時は、
-      // そちらの「対話に戻る（閉じる）」が同じ役割を持つので二重に出さない。
-      if (window.parent !== window && window.parent.document.getElementById("web5000-overlay")) {
-        embedded = true;
-        // 窓側に同じ形のバー（戻るボタン＋話題ピル）があるので、帯ごと隠して二重にしない。
-        var hdr = document.querySelector("header");
-        if (hdr) hdr.style.display = "none";
-        btn.style.display = "none";
+    try { embedded = window.parent !== window && !!window.parent.document.getElementById("web5000-overlay"); } catch (e) {}
+    if (embedded) {
+      var hdr = document.querySelector("header");
+      if (hdr) hdr.style.display = "none";
+    }
+    document.getElementById("closeBtn").addEventListener("click", function () {
+      if (embedded) {
+        var btn = window.parent.document.getElementById("web5000-close");
+        if (btn) { btn.click(); return; }
       }
-    } catch (e) {}
-    btn.addEventListener("click", function () {
-      try {
-        if (window.parent !== window && window.parent.document.getElementById("web5000-overlay")) {
-          window.parent.document.getElementById("web5000-overlay").style.display = "none";
-          return;
-        }
-      } catch (e) {}
       if (history.length > 1) history.back();
     });
-  })();
-</script>
 
-<script>
-/* リハーサル側の加工：殻から届いた案内役の選択を、Bへそのまま渡す */
-(function(){
-  var last = null;
-  function fwd(){
-    var f = document.querySelector("iframe");
-    if (f && f.contentWindow && last) { try { f.contentWindow.postMessage(last, "*"); } catch (e) {} }
-  }
-  window.addEventListener("message", function(e){
-    var d = e && e.data;
-    if (!d) return;
-    if (d.type === "kobo-guide") { last = d; fwd(); setTimeout(fwd, 300); setTimeout(fwd, 1000); return; }
-    /* Bからの要求・受領確認は、殻（ルート）へそのまま上げる */
-    if (d.type === "kobo-guide-request" || d.type === "kobo-guide-ack") {
-      try { window.parent.postMessage(d, "*"); } catch (err) {}
+    /* 案内役の受け渡し：殻（ルート）から届いた選択をBへ渡し、
+       Bからの要求・受領確認はルートへ上げる */
+    var last = null;
+    function fwd() {
+      if (frame.contentWindow && last) { try { frame.contentWindow.postMessage(last, "*"); } catch (e) {} }
     }
-  });
-  window.addEventListener("load", function(){
-    fwd();
-    var f = document.querySelector("iframe");
-    if (f) f.addEventListener("load", function(){ fwd(); setTimeout(fwd, 500); setTimeout(fwd, 1500); setTimeout(fwd, 3000); });
-  });
-})();
+    window.addEventListener("message", function (e) {
+      var d = e && e.data;
+      if (!d) return;
+      if (d.type === "kobo-guide") { last = d; fwd(); setTimeout(fwd, 300); setTimeout(fwd, 1000); return; }
+      if (d.type === "kobo-guide-request" || d.type === "kobo-guide-ack") {
+        try { window.parent.postMessage(d, "*"); } catch (err) {}
+      }
+    });
+    frame.addEventListener("load", function () { fwd(); setTimeout(fwd, 500); setTimeout(fwd, 1500); setTimeout(fwd, 3000); });
+  })();
 </script>
 </body>
 </html>
