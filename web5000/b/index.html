@@ -1290,6 +1290,8 @@
       .sum-total{ font-family:"Shippori Mincho B1", serif; font-weight:800; font-size:clamp(2.2rem, 5.5vw, 3rem); line-height:1.1; color:var(--orange-ink); margin-left:auto; }
       .sum-total small{ font-size:.42em; font-weight:700; }
       .sum-total-note{ color:var(--ink-2); font-size:.88rem; margin:8px 0 0; }
+      .sum-consult-note{ font-size:.85rem; color:var(--ink-2); }
+      .sum-consult-link{ background:none; border:none; padding:0; font:inherit; font-size:.85rem; color:var(--orange-deep); text-decoration:underline; cursor:pointer; }
       .sum-consult{ margin-top:24px; background:var(--orange-tint); border:1.5px solid #F0DCBE; border-radius:14px; padding:22px 22px 20px; text-align:center; }
       .sum-consult h3{ font-family:"Shippori Mincho B1", serif; font-weight:800; font-size:clamp(1.25rem, 3vw, 1.55rem); margin:0 0 14px; }
       .sum-consult .btn{ width:100%; font-size:1.12rem; min-height:60px; }
@@ -1923,9 +1925,7 @@
                     <h3>この内容で、お支払いに進みますか？</h3>
                     <button type="button" class="btn btn-orange" id="sumPayBtn">この金額で決済する</button>
                     <p>お支払いは、Stripe（ストライプ）の決済画面で進みます。このページでカード情報を扱うことはありません。進む前に、上の項目はいつでも取り消せます。</p>
-                    <div class="sum-line-row">
-                      <button type="button" class="btn btn-ink-line" id="sumConsultBtn">相談してから決める（日程を選ぶ）</button>
-                    </div>
+                    <p class="sum-consult-note">先に確認したいことがあれば、<button type="button" class="sum-consult-link" id="sumConsultBtn">こちらから日程を調整できます</button>。</p>
                     <p>変えたいところがある時は、左の<span class="gname">クン</span>が聞きますので、そのまま伝えてください。直した内容は、この画面にその場で反映されます。</p>
                   </div>
                 </div>
@@ -5150,7 +5150,7 @@
             "どのプランでいくらか、あなたの希望、希望しているオプションが、全部そこに出ているよ。"]);
           addKun(["この内容でよかったら、右の画面の<strong>「この金額で決済する」</strong>からお支払いに進んでね。",
             "要らない項目があれば、各項目の<strong>「取り消す」</strong>で、その場で外せるよ。",
-            "決める前に相談したい時は、その下の「相談してから決める」から日程も選べるよ。"]);
+            "決める前に相談したい時は、その下から日程の調整もできるよ。"]);
         }
         renderClosingControl();
         updateMobileBtn();
@@ -5179,7 +5179,7 @@
           justUpgraded50 = false;
           addKun(["了解クン！",
             "それじゃあ、右の画面の<strong>「この金額で決済する」</strong>を押してね。Stripeのお支払い画面に進むよ。",
-            "相談してから決めたい時は、その下の「相談してから決める」でも大丈夫だよ。",
+            "相談してから決めたい時は、その下から日程の調整でも大丈夫だよ。",
             "あとから変えたくなったら、いつでも声をかけてね。"]);
           renderConsultGuide();
           document.getElementById("faceSummary").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
@@ -6402,7 +6402,7 @@
         { k:["修正", "直し", "変更"], t:"revision", a:"作ったあとに直したくなったら、修正（1回3,000円）で工房が手作業で直すよ。工房が作業するから、反映まで数日お時間がかかるよ。自己編集し放題プランなら、自分で直してその場で即時に反映できるよ。サポート込みのプランやサポートのオプションでは、修正2回まで無料がついているよ。", p:"詳しくは、右の画面の「修正の権利」のところを見てね。" },
         { k:["支払", "決済", "カード", "ストライプ"], t:"pay", a:"お支払いの流れを案内するね。お支払いは、内容の確認の「この金額で決済する」から、Stripe（ストライプ）の決済画面で進むよ。このページでカード情報を扱うことはないよ。", p:"進むボタンは、右の画面に出しておいたから、そこを押してね。" },
         { k:["編集"], t:"price", a:"違いを説明するね！ 5,000円のままだと、公開したあとに直す時は修正（1回3,000円）で工房が直す形で、反映まで数日お時間がかかるよ。プラス45,000円で総額50,000円の自己編集し放題プランにすると、色も文章も画像も、変更・修正をご自身でし放題にできて、直したその場で即時に反映されるよ（編集画面の永久使い放題・月額なし）。" },
-        { k:["相談", "予約", "日程"], t:"consult", a:"相談したい時は、内容の確認の「相談してから決める」から日程を選べるよ。曜日と時間帯の目安を選んでから、予約ページで日時を決める形だよ。", p:"ボタンは右の画面に出しておいたから、そこを押してね。" }
+        { k:["相談", "予約", "日程"], t:"consult", a:"相談したい時は、内容の確認のお支払いの下にある「日程を調整できます」から、予約ページで日時を決める形だよ。", p:"ボタンは右の画面に出しておいたから、そこを押してね。" }
       ];
       function answerFree(text){
         for (var i = 0; i < FREE_QA.length; i++){
