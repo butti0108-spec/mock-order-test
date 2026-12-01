@@ -721,10 +721,10 @@
       .panel-flip.pflip-in-l{ animation:pflipInL .3s ease-out; }
       .panel-flip.pflip-out-r{ animation:pflipOutR .26s ease-in forwards; }
       .panel-flip.pflip-in-r{ animation:pflipInR .3s ease-out; }
-      @keyframes pflipOutL{ from{ transform:rotateY(0deg); opacity:1; } to{ transform:rotateY(-88deg); opacity:.3; } }
-      @keyframes pflipInL{ from{ transform:rotateY(88deg); opacity:.3; } to{ transform:rotateY(0deg); opacity:1; } }
-      @keyframes pflipOutR{ from{ transform:rotateY(0deg); opacity:1; } to{ transform:rotateY(88deg); opacity:.3; } }
-      @keyframes pflipInR{ from{ transform:rotateY(-88deg); opacity:.3; } to{ transform:rotateY(0deg); opacity:1; } }
+      @keyframes pflipOutL{ from{ transform:rotateY(0deg); } to{ transform:rotateY(-88deg); } }
+      @keyframes pflipInL{ from{ transform:rotateY(88deg); } to{ transform:rotateY(0deg); } }
+      @keyframes pflipOutR{ from{ transform:rotateY(0deg); } to{ transform:rotateY(88deg); } }
+      @keyframes pflipInR{ from{ transform:rotateY(-88deg); } to{ transform:rotateY(0deg); } }
       @media (prefers-reduced-motion: reduce){
         .panel-flip.pflip-out-l, .panel-flip.pflip-in-l, .panel-flip.pflip-out-r, .panel-flip.pflip-in-r{ animation:none; }
       }
@@ -891,8 +891,8 @@
       .dc-choice-on{ border-color:var(--orange); background:var(--orange-tint); cursor:default; }
       .stage-flip.flip-out{ animation:flipOut .26s ease-in forwards; }
       .stage-flip.flip-in{ animation:flipIn .3s ease-out; }
-      @keyframes flipOut{ from{ transform:rotateY(0deg); opacity:1; } to{ transform:rotateY(88deg); opacity:.3; } }
-      @keyframes flipIn{ from{ transform:rotateY(-88deg); opacity:.3; } to{ transform:rotateY(0deg); opacity:1; } }
+      @keyframes flipOut{ from{ transform:rotateY(0deg); } to{ transform:rotateY(88deg); } }
+      @keyframes flipIn{ from{ transform:rotateY(-88deg); } to{ transform:rotateY(0deg); } }
       @media (prefers-reduced-motion: reduce){ .stage-flip.flip-out, .stage-flip.flip-in{ animation:none; } }
       .face-head{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:2px 0 12px; }
       .face-head .fh-title{ font-weight:900; font-size:1.02rem; }
