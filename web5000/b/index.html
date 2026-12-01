@@ -2063,6 +2063,21 @@
         indiv:  { name:"個別ページの追加", price:"30,000円", num:30000, from:true,  note:"商品やサービスごとの個別ページを作ります（内容により変わります）" },
         support: { name:"サポート", price:"5,000円", num:5000, from:false, note:"ビデオ面談1回＋修正2回まで無料", revisions:2 }
       };
+      /* 料金で選んだプランの引き継ぎ：入口のURLに ?plan= が付いて開かれた時だけ、
+         そのプランを選んだ状態で始める（聞き直さない）。 */
+      var PRESET = (function(){
+        try {
+          var q = new URLSearchParams(location.search);
+          var pk = q.get("plan");
+          if (pk && PLANS[pk]) return { plan: pk, support: q.get("support") === "1" };
+        } catch (e) {}
+        return null;
+      })();
+      if (PRESET){
+        state.plan = PRESET.plan;
+        if (PRESET.support && state.options.indexOf("support") < 0) state.options.push("support");
+      }
+      var presetPlanDone = false;
       function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
       function menuFilled(){ return state.menu.filter(function(m){ return m.n.trim() || m.p.trim(); }); }
       /* メニューの入力欄に出す見本の文字：プレビューに出ている見本のメニューを
@@ -3603,6 +3618,13 @@
         } else if (stepIdx === STEPS.length + 1){
           renderCheckControl();
         } else if (stepIdx === STEPS.length + 2){
+          if (PRESET && !presetPlanDone){
+            presetPlanDone = true;
+            var pp = PLANS[state.plan] || PLANS.p5000;
+            addDone("選んだプラン", pp.price + "〜 " + pp.name + ((PRESET.support && state.plan === "p50000") ? "＋サポート" : ""));
+            toSummary();
+            return;
+          }
           var html = '<p class="ct-label">プランを選んでください（タップで進みます）</p>';
           Object.keys(PLANS).forEach(function(k){
             var p = PLANS[k];

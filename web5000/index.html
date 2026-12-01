@@ -29,10 +29,12 @@
     <span class="topic-band">Webページ作成</span>
     <button id="closeBtn" class="close-btn" type="button">対話に戻る（閉じる）</button>
   </header>
-  <div id="bwrap"><iframe id="bframe" title="Webページ作成の流れ（試作B）" src="./b/index.html"></iframe></div>
+  <div id="bwrap"><iframe id="bframe" title="Webページ作成の流れ（試作B）"></iframe></div>
 </div>
 <script>
   (function () {
+    // 料金で選んだプランの引き継ぎ（?plan=...）を、そのままBへ渡す。
+    document.getElementById("bframe").setAttribute("src", "./b/index.html" + location.search);
     var btn = document.getElementById("closeBtn");
     var embedded = false;
     try {

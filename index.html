@@ -35,8 +35,33 @@
       (function () {
         var overlay = document.getElementById("web5000-overlay");
         var frame = document.getElementById("web5000-frame");
-        function openWeb5000() {
-          if (!frame.getAttribute("src")) frame.setAttribute("src", "./web5000/index.html");
+        function webPlanQuery(node) {
+          var host = node && node.closest ? node.closest('[id^="price-web-"]') : null;
+          if (host) {
+            if (host.id === "price-web-publish") return "?plan=p5000";
+            if (host.id === "price-web-support") return "?plan=p10000";
+            if (host.id === "price-web-selfedit") return "?plan=p50000";
+            if (host.id === "price-web-full") return "?plan=p50000&support=1";
+            return "";
+          }
+          // 左の料金カードから来た時は、カード自身の金額で判別する。
+          var btn = node && node.closest ? node.closest("button, a, [role='button']") : null;
+          var el = btn, depth = 0;
+          while (el && depth < 4) {
+            var t = normalizedText(el);
+            if (t.length < 220) {
+              if (t.indexOf("55,000円") >= 0) return "?plan=p50000&support=1";
+              if (t.indexOf("50,000円") >= 0) return "?plan=p50000";
+              if (t.indexOf("10,000円") >= 0) return "?plan=p10000";
+              if (t.indexOf("5,000円") >= 0) return "?plan=p5000";
+            }
+            el = el.parentElement; depth++;
+          }
+          return "";
+        }
+        function openWeb5000(query) {
+          var src = "./web5000/index.html" + (query || "");
+          if (frame.getAttribute("src") !== src) frame.setAttribute("src", src);
           overlay.style.display = "block";
         }
         function closeWeb5000() {
@@ -139,7 +164,7 @@
           ev.preventDefault();
           ev.stopPropagation();
           if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
-          openWeb5000();
+          openWeb5000(btn ? "" : webPlanQuery(ev.target));
         }, true);
       })();
     </script>
