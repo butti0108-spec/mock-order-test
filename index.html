@@ -18,6 +18,9 @@
 
       .sheet-in { animation: seamIn .3s ease-out; }
       @keyframes seamOut { from { transform: rotateY(0deg); } to { transform: rotateY(88deg); } }
+      /* 窓が開いている間は、退く面（殻の既存画面）で殻側のフリップ（pane-flip系）を止める。
+         継ぎ目側の回転は WAAPI 方式に移してあるため、この指定では止まらない（裏の空転だけを止める） */
+      html.win-open [class*="pane-flipping"] { animation: none !important; }
       @keyframes seamIn { from { transform: rotateY(-88deg); } to { transform: rotateY(0deg); } }
       .sheet-out-r { animation: seamOutR .26s ease-in forwards; }
       .sheet-in-r { animation: seamInR .3s ease-out; }
@@ -199,6 +202,7 @@
           document.documentElement.style.background = seamBg;
           document.body.style.background = seamBg;
           document.documentElement.classList.add("seam-active");
+          document.documentElement.classList.add("win-open");
           if (col) { col.style.perspective = "1400px"; col.style.background = seamBg; }
           el.style.background = seamBg;
           if (faces) faces.style.background = seamBg;
@@ -260,6 +264,7 @@
               document.body.classList.remove("seam-persp");
               document.documentElement.style.background = "";
               document.body.style.background = "";
+              document.documentElement.classList.remove("win-open");
               document.documentElement.classList.remove("seam-active");
               if (col) { col.style.perspective = ""; col.style.background = ""; }
             }, 320);
