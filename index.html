@@ -14,6 +14,7 @@
          パッと切り替える・ふわっと消える形にはしない。 */
       body.seam-persp { perspective: 1400px; }
       .sheet-out { animation: seamOut .26s ease-in forwards; }
+      html.seam-active .pane-flipping { animation: none !important; }
       .sheet-in { animation: seamIn .3s ease-out; }
       @keyframes seamOut { from { transform: rotateY(0deg); } to { transform: rotateY(88deg); } }
       @keyframes seamIn { from { transform: rotateY(-88deg); } to { transform: rotateY(0deg); } }
@@ -113,6 +114,7 @@
           var col = r && r.col;
           document.body.classList.add("seam-persp");
           document.documentElement.style.background = "#FAF8F5";
+          document.documentElement.classList.add("seam-active");
           if (col) { col.style.perspective = "1400px"; col.style.background = "#FAF8F5"; }
           if (faces) faces.classList.add("sheet-out");
           openWin = { el: el, faces: faces, col: col };
@@ -126,6 +128,7 @@
               if (faces) faces.classList.remove("sheet-out");
               document.body.classList.remove("seam-persp");
               document.documentElement.style.background = "";
+              document.documentElement.classList.remove("seam-active");
               if (col) { col.style.perspective = ""; col.style.background = ""; }
             }, 320);
           }, 190);
@@ -135,6 +138,7 @@
           var col = openWin && openWin.el === el ? openWin.col : null;
           document.body.classList.add("seam-persp");
           document.documentElement.style.background = "#FAF8F5";
+          document.documentElement.classList.add("seam-active");
           if (col) { col.style.perspective = "1400px"; col.style.background = "#FAF8F5"; }
           el.classList.add("sheet-out");
           setTimeout(function () {
@@ -150,6 +154,7 @@
               if (faces) faces.classList.remove("sheet-in");
               document.body.classList.remove("seam-persp");
               document.documentElement.style.background = "";
+              document.documentElement.classList.remove("seam-active");
               if (col) { col.style.perspective = ""; col.style.background = ""; }
             }, 320);
           }, 190);

@@ -743,7 +743,16 @@
       }
     </style>
   <style>/* リハーサル側の加工：お気に入り（星）と自由入力は今夜の決定で止める（試作C正本は無変更） */
-#favOpen,#askOpen,[data-fav-star]{display:none!important}</style>
+#favOpen,#askOpen,[data-fav-star]{display:none!important}
+/* リハーサル側の加工2（2026-12-02）：対話は殻の左で一本化するため、C側の対話パネルと
+   クンを開くボタンは出さない。テーマカラーはアプリの紺に合わせる。試作C正本は無変更。 */
+#kunPanel,#kunFab{display:none!important}
+.layout{grid-template-columns:minmax(0,1fr)!important}
+:root{--bg:#edf0f4;--accent:#33507e;--accent-strong:#122a5c;--accent-soft:#dde5ef;--ink:#1f2a3d;--ink-2:#46536a;--ink-3:#7d879c}
+p.kun-lead{color:#122a5c}
+.inline-answer{margin:10px 0 6px}
+.inline-answer .kun-bar{margin-top:8px}
+</style>
 </head>
   <body>
     <div class="layout">
@@ -1747,5 +1756,84 @@
         });
       });
     </script>
-  </body>
+  
+<script>
+/* リハーサル側の加工：「クンに聞く」バーは、隠した対話パネルではなく、
+   その場でクンの答えが広がる形にする（対話は殻の左で一本化） */
+(function(){
+  var chatBody = document.getElementById("chatBody");
+  if (!chatBody || typeof askTopic !== "function") return;
+  function harvestKunRows(fn){
+    var before = new Set(Array.prototype.slice.call(chatBody.children));
+    fn();
+    var rows = [];
+    Array.prototype.slice.call(chatBody.children).forEach(function(n){
+      if (!before.has(n)){
+        if (n.classList && n.classList.contains("msg-kun")) rows.push(n);
+        n.remove();
+      }
+    });
+    return rows;
+  }
+  function boxFor(bar){
+    var box = bar.nextElementSibling;
+    if (box && box.classList && box.classList.contains("inline-answer")) return box;
+    box = document.createElement("div");
+    box.className = "inline-answer";
+    bar.parentNode.insertBefore(box, bar.nextSibling);
+    return box;
+  }
+  function fillBox(bar, rows){
+    var box = boxFor(bar);
+    box.innerHTML = "";
+    rows.forEach(function(n){ box.appendChild(n); });
+    box.hidden = false;
+  }
+  function showQAList(bar){
+    var box = boxFor(bar);
+    box.innerHTML = "";
+    var intro = document.createElement("p");
+    intro.className = "kun-lead";
+    intro.textContent = "よくある質問は全" + QA.length + "問だよ。気になる質問を選んでね。";
+    box.appendChild(intro);
+    QA.forEach(function(item, i){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "kun-bar";
+      btn.textContent = item.q;
+      btn.addEventListener("click", function(){
+        var rows = harvestKunRows(function(){ askQA(i); });
+        var box2 = boxFor(bar);
+        box2.innerHTML = "";
+        rows.forEach(function(n){ box2.appendChild(n); });
+        var back = document.createElement("button");
+        back.type = "button";
+        back.className = "kun-bar";
+        back.textContent = "質問の一覧に戻る";
+        back.addEventListener("click", function(){ showQAList(bar); });
+        box2.appendChild(back);
+        box2.hidden = false;
+      });
+      box.appendChild(btn);
+    });
+    box.hidden = false;
+  }
+  document.addEventListener("click", function(ev){
+    var bar = ev.target && ev.target.closest ? ev.target.closest("[data-kun-topic]") : null;
+    if (!bar) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    var id = bar.getAttribute("data-kun-topic");
+    var box = bar.nextElementSibling;
+    if (box && box.classList && box.classList.contains("inline-answer") && !box.hidden){
+      box.hidden = true;
+      return;
+    }
+    if (id === "qa"){ showQAList(bar); return; }
+    var rows = harvestKunRows(function(){ askTopic(id); });
+    if (rows.length) fillBox(bar, rows);
+  }, true);
+})();
+</script>
+</body>
 </html>
