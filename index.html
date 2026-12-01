@@ -100,7 +100,11 @@
           for (var j = 0; j < col.children.length; j++) {
             if (col.children[j] !== tabsRow) { faces = col.children[j]; break; }
           }
-          return { col: col, faces: faces, left: cr.left, top: tr.bottom, width: cr.width, height: cr.bottom - tr.bottom };
+          /* 窓の幅は、左の対話列を含む行全体に合わせる。
+             右パネルだけに開くと、対話を隠した左側が空白の帯として残るため */
+          var row = col.parentElement;
+          var rr = row ? row.getBoundingClientRect() : cr;
+          return { col: col, row: row, faces: faces, left: rr.left, top: tr.bottom, width: rr.width, height: cr.bottom - tr.bottom };
         }
         function placeWin(w, r) {
           w.el.style.left = r.left + "px";
@@ -157,11 +161,12 @@
         /* ---------- 開閉（フリップの二拍） ---------- */
         var openW = null;   /* { w, faces, col } 今開いている窓 */
         var transId = 0;    /* 遷移の世代。古い後片付けが新しい遷移を壊さないための印 */
-        function setSeamBg(w, col, on) {
+        function setSeamBg(w, col, on, row) {
           document.documentElement.style.background = on ? w.bg : "";
           document.body.style.background = on ? w.bg : "";
           document.body.classList.toggle("seam-persp", on);
           if (col) { col.style.perspective = on ? "1400px" : ""; col.style.background = on ? w.bg : ""; }
+          if (row) row.style.background = on ? w.bg : "";
           w.el.style.background = on ? w.bg : "";
         }
         function flipAnim(el, from, to, dur, easing) {
@@ -188,12 +193,13 @@
           else { w.el.style.left = "0"; w.el.style.top = "0"; w.el.style.width = "100%"; w.el.style.height = "100%"; }
           var faces = r && r.faces;
           var col = r && r.col;
+          var row = r && r.row;
           w.el._ackGuide = null;
-          openW = { w: w, faces: faces, col: col };
+          openW = { w: w, faces: faces, col: col, row: row };
           document.documentElement.classList.add("win-open");
           startGuideSync(w);
           postGuide(w);
-          setSeamBg(w, col, true);
+          setSeamBg(w, col, true, row);
           if (faces) faces.style.background = w.bg;
           /* 拍1：既存画面が真ん中を軸に回って退く。回転は WAAPI で回す
              （既存画面は殻の要素で、切り替えのたびに class が書き換わり CSS アニメーションが消えるため） */
@@ -211,7 +217,7 @@
               if (id !== transId) return;
               w.el.classList.remove("sheet-in");
               if (faces) faces.style.background = "";
-              setSeamBg(w, col, false);
+              setSeamBg(w, col, false, row);
             }, 340);
           });
         }
@@ -220,7 +226,8 @@
           var id = ++transId;
           var faces = openW.faces;
           var col = openW.col;
-          setSeamBg(w, col, true);
+          var row = openW.row;
+          setSeamBg(w, col, true, row);
           if (faces) faces.style.background = w.bg;
           /* 拍1：窓が逆向きに回って退く */
           w.el.classList.add("sheet-out-r");
@@ -237,7 +244,7 @@
               if (id !== transId) return;
               if (inAnim) { try { inAnim.cancel(); } catch (e) {} }
               if (faces) { faces.style.transform = ""; faces.style.backfaceVisibility = ""; faces.style.background = ""; }
-              setSeamBg(w, col, false);
+              setSeamBg(w, col, false, row);
               document.documentElement.classList.remove("win-open");
               stopGuideSync();
               openW = null;
