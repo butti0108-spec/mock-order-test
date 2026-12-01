@@ -1791,7 +1791,7 @@ header.site-head { display: none !important; }
                   <p class="ready-note" style="margin-top:0;">このページで作るのは、見本を1つ選んで、文章や写真を差し込む形のお店のホームページです。作る見本は、どちらのプランでも同じです。違うのは、あとから直す時の形だけです。</p>
                   <dl class="ready-list">
                     <div><dt>5,000円</dt><dd>まずは5,000円で作る（税込・公開の作業のみ）。あとから直す時は、修正1回3,000円で工房が直します</dd></div>
-                    <div><dt>50,000円</dt><dd>編集し放題（5,000円＋45,000円・税込）。あとから自分で何回でも直せます。修正のたびの3,000円はかかりません（月額なし）</dd></div>
+                    <div><dt>編集し放題</dt><dd>お支払いは5,000円だけです。自分で何回でも直せる形（＋45,000円）をご希望の場合は、希望としてお受けして、受付のあとに決済リンクをお送りします（月額なし）</dd></div>
                   </dl>
                 </div>
               </div>
@@ -1929,7 +1929,7 @@ header.site-head { display: none !important; }
                   </div>
 
                   <div class="sum-sec">
-                    <h3>修正の権利</h3>
+                    <h3>ご希望（今回はお支払いに含まれません）</h3>
                     <ul class="sum-opts" id="sumRevList"></ul>
                     <p class="sum-plan-note" style="margin-top:8px;">修正（1回3,000円）は、編集画面をお持ちでない方が、工房に直してもらうためのものです。セクションの配置やレイアウトなども、工房が手作業で直しますので、反映まで数日お時間がかかります。色の変更も、公開したあとは修正（1回3,000円）の対象です。今の設定中は、無料で変えられます。自己編集し放題プランでは、ご自身で直した内容が、その場で即時に反映されます。</p>
                   </div>
@@ -2072,16 +2072,25 @@ header.site-head { display: none !important; }
       var state = { genre:"", name:"", catch:"", intro:"", hours:"", address:"", phone:"", notice:"", menu:[], plan:"", options:[], selfEditOff:false, hidden:{}, hero:null, photos:{ enabled:false, position:"top", count:2, items:null } };
       var PLANS = {
         p5000:  { price:"5,000円",  num:5000,  name:"公開作業のみ",           note:"まずは工房をお試しで、という方に" },
-        p10000: { price:"10,000円", num:10000, name:"サポート込み",           note:"ビデオ通話1時間＋修正2回まで無料（期限なし）" },
-        p50000: { price:"50,000円", num:50000, name:"自己編集し放題プラン", note:"編集画面を永久に使い放題にする権利を含みます（月額はかかりません）" }
+        p10000: { price:"5,000円", num:5000, name:"まずは5,000円＋サポート希望",           note:"お支払いは5,000円だけです。サポート（5,000円）は希望として受けて、受付のあとにご案内します" },
+        p50000: { price:"5,000円", num:5000, name:"まずは5,000円＋編集し放題希望", note:"お支払いは5,000円だけです。編集し放題（＋45,000円）は希望として受けて、受付のあとに決済リンクをお送りします" }
       };
       var OPTIONS = {
         photo:  { name:"写真の追加",     price:"3,000円",  num:3000,  from:false, note:"見本分を除き、写真を追加で入れられます（1項目・4枚まで）" },
         page:   { name:"ページの追加",   price:"10,000円", num:10000, from:false, note:"1ページのほかに、もう1ページ足せます" },
         layout: { name:"レイアウト変更", price:"20,000円", num:20000, from:true,  note:"見本の並びや組み方を変えます（内容により変わります）" },
         indiv:  { name:"個別ページの追加", price:"30,000円", num:30000, from:true,  note:"商品やサービスごとの個別ページを作ります（内容により変わります）" },
-        support: { name:"サポート", price:"5,000円", num:5000, from:false, note:"ビデオ面談1回＋修正2回まで無料", revisions:2 }
+        support: { name:"サポート", price:"5,000円", num:5000, from:false, note:"ビデオ面談1回＋修正2回まで無料", revisions:2 },
+        selfedit: { name:"編集し放題（自分で直せる）", price:"45,000円", num:45000, from:false, note:"公開したあとも、自分で何回でも直せます（月額なし）。希望された方には、受付のあと決済リンクをメールでお送りします" },
+        domain: { name:"独自ドメイン", price:"5,000円", num:5000, from:false, note:"お好きな文字のアドレスをご用意します。受付のあと、メールでご希望の文字を伺います" }
       };
+      /* 決済は5,000円のみ（2026-12-02 本人決定）：他のプラン・オプションは
+         お金を受けず、「ご希望」としてだけ記録し、受付後にメールで対応する */
+      function wishFromPlan(pk){
+        if (pk === "p10000" && state.options.indexOf("support") < 0) state.options.push("support");
+        if (pk === "p50000" && state.options.indexOf("selfedit") < 0) state.options.push("selfedit");
+        return "p5000";
+      }
       /* 料金で選んだプランの引き継ぎ：入口のURLに ?plan= が付いて開かれた時だけ、
          そのプランを選んだ状態で始める（聞き直さない）。 */
       var PRESET = (function(){
@@ -2093,7 +2102,7 @@ header.site-head { display: none !important; }
         return null;
       })();
       if (PRESET){
-        state.plan = PRESET.plan;
+        state.plan = wishFromPlan(PRESET.plan);
         if (PRESET.support && state.options.indexOf("support") < 0) state.options.push("support");
       }
       var presetPlanDone = false;
@@ -2113,11 +2122,11 @@ header.site-head { display: none !important; }
         if (ex) ex.hidden = false;
         var ghtml = '<p class="ct-label">プランを選んでください（タップで進みます）</p>';
         ghtml += '<button type="button" class="plan-choice" data-gate-plan="p5000"><span class="pc-price">5,000円<small>（税込）</small></span><span class="pc-name">まずは5,000円で作る</span><span class="pc-note">公開の作業だけのプラン。あとから直す時は、修正1回3,000円で工房が直します</span></button>';
-        ghtml += '<button type="button" class="plan-choice" data-gate-plan="p50000"><span class="pc-price">50,000円<small>（税込）</small></span><span class="pc-name">編集し放題（＋45,000円）</span><span class="pc-note">あとから自分で何回でも直せます。修正のたびの3,000円はかかりません（月額なし）</span></button>';
+        ghtml += '<button type="button" class="plan-choice" data-gate-plan="p50000"><span class="pc-price">5,000円<small>（税込）</small></span><span class="pc-name">5,000円で作る＋編集し放題も希望する</span><span class="pc-note">お支払いは5,000円だけです。編集し放題（＋45,000円）は希望として受けて、受付のあとに決済リンクをお送りします。あとから自分で何回でも直せる形です（月額なし）</span></button>';
         control.innerHTML = ghtml;
         control.querySelectorAll("[data-gate-plan]").forEach(function(btn){
           btn.addEventListener("click", function(){
-            state.plan = btn.getAttribute("data-gate-plan");
+            state.plan = wishFromPlan(btn.getAttribute("data-gate-plan"));
             state.selfEditOff = false;
             planGateDone = true;
             var p = PLANS[state.plan];
@@ -3719,7 +3728,7 @@ header.site-head { display: none !important; }
           control.querySelectorAll(".plan-choice").forEach(function(btn){
             btn.addEventListener("click", function(){
               var prevKey = planKey();
-              state.plan = btn.getAttribute("data-plan");
+              state.plan = wishFromPlan(btn.getAttribute("data-plan"));
               if (state.plan === "p50000") markUpgraded50(prevKey); else justUpgraded50 = false;
               state.selfEditOff = false;
               var p = PLANS[state.plan];
@@ -4859,7 +4868,7 @@ header.site-head { display: none !important; }
           "<strong>別途の相談・別途お見積もり</strong>になるんだ。",
           "編集画面で直せない部分の調整なら、<strong>修正（1回3,000円）</strong>で工房が直せる範囲だよ。",
           "ゼロからの<strong>完全オリジナルサイト</strong>も、同じく別途の相談になるよ。",
-          "いまの内容を右の内容の確認に出したから、<strong>「修正の権利」</strong>のところも合わせて見てね。",
+          "いまの内容を右の内容の確認に出したから、<strong>「ご希望」</strong>のところも合わせて見てね。",
           "まずは相談で確認してほしいクン。そこから日程を選んでね。"]);
         toSummary();
         /* 画面の切り替え（フリップ）が終わってから、対応する「修正の権利」の場所までスライドさせる */
@@ -5024,11 +5033,11 @@ header.site-head { display: none !important; }
           [1, 2, 3].forEach(function(i){ document.getElementById("selStep" + i).hidden = true; });
           var ghtml = '<p class="ct-label">プランを選んでください（タップで進みます）</p>';
           ghtml += '<button type="button" class="plan-choice" data-gate-plan="p5000"><span class="pc-price">5,000円<small>（税込）</small></span><span class="pc-name">まずは5,000円で作る</span><span class="pc-note">公開の作業だけのプラン。あとから直す時は、修正1回3,000円で工房が直します</span></button>';
-          ghtml += '<button type="button" class="plan-choice" data-gate-plan="p50000"><span class="pc-price">50,000円<small>（税込）</small></span><span class="pc-name">編集し放題（＋45,000円）</span><span class="pc-note">あとから自分で何回でも直せます。修正のたびの3,000円はかかりません（月額なし）</span></button>';
+          ghtml += '<button type="button" class="plan-choice" data-gate-plan="p50000"><span class="pc-price">5,000円<small>（税込）</small></span><span class="pc-name">5,000円で作る＋編集し放題も希望する</span><span class="pc-note">お支払いは5,000円だけです。編集し放題（＋45,000円）は希望として受けて、受付のあとに決済リンクをお送りします。あとから自分で何回でも直せる形です（月額なし）</span></button>';
           control.innerHTML = ghtml;
           control.querySelectorAll("[data-gate-plan]").forEach(function(btn){
             btn.addEventListener("click", function(){
-              state.plan = btn.getAttribute("data-gate-plan");
+              state.plan = wishFromPlan(btn.getAttribute("data-gate-plan"));
               state.selfEditOff = false;
               planGateDone = true;
               var p = PLANS[state.plan];
@@ -5208,40 +5217,13 @@ header.site-head { display: none !important; }
       var summaryShown = false;
       var finalOfferDone = false;
       function fmtYen(n){ return n.toLocaleString("ja-JP") + "円"; }
-      function planKey(){ return state.plan && PLANS[state.plan] ? state.plan : "p5000"; }
+      function planKey(){ return "p5000"; }
       function calcTotal(){
-        var base = PLANS[planKey()].num;
-        if (planKey() === "p50000" && state.selfEditOff) base -= 45000; /* 編集画面の永久使い放題を取り消した分 */
-        var opt = 0, from = false;
-        (state.options || []).forEach(function(id){
-          var o = OPTIONS[id];
-          if (!o) return;
-          if (id === "support" && planKey() === "p10000") return;    /* サポートは10,000円プランに含まれているため二重に数えない */
-          opt += o.num; if (o.from) from = true;
-        });
-        return { base: base, opt: opt, total: base + opt, from: from };
+        return { base: 5000, opt: 0, total: 5000, from: false };
       }
       /* お支払いの内容：土台（取り消し不可）＋プランの上乗せ分＋オプションを、金額つきで並べる */
       function payLines(){
-        var pk = planKey();
-        var lines = [{ kind:"base", name:"サイト本体（5,000円のお試しプラン・公開作業のみ）", sub:"お申し込みの土台です", price:5000, from:false }];
-        if (pk === "p10000"){
-          lines.push({ kind:"plan", name:"サポート", sub:"10,000円プランのサポート分（ビデオ面談1回＋修正2回まで無料）。取り消すと、5,000円プランに戻ります", price:5000, from:false });
-        }
-        if (pk === "p50000"){
-          if (state.selfEditOff){
-            lines.push({ kind:"info", name:"編集画面の永久使い放題", sub:"取り消し済みです。今の色と内容のまま、見る・使うだけの状態です", price:0, from:false });
-          } else {
-            lines.push({ kind:"editfunc", name:"編集画面の永久使い放題", sub:"作る時に使った編集画面を、公開したあともずっと使い続けられる権利です。ご自身で直した内容は、その場で即時に反映されます（修正で工房に頼む場合は、反映まで数日お時間がかかります）。月額はかかりません。取り消すと45,000円お安くなります（今の色と内容は、そのまま使えます）", price:45000, from:false });
-          }
-        }
-        (state.options || []).forEach(function(id){
-          if (id === "support" && pk === "p10000") return;    /* 10,000円プランでは上の行に出ているため二重に出さない */
-          var o = OPTIONS[id];
-          if (!o) return;
-          lines.push({ kind:"opt", optId:id, name:o.name, sub:o.note, price:o.num, from:!!o.from });
-        });
-        return lines;
+        return [{ kind:"base", name:"サイト本体（5,000円のお試しプラン・公開作業のみ）", sub:"お申し込みの土台です", price:5000, from:false }];
       }
       function refreshOptionsControlIfShown(){
         if (document.getElementById("optDone")) renderOptionsControl();
@@ -5298,28 +5280,17 @@ header.site-head { display: none !important; }
           return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>";
         }).join("");
         document.getElementById("sumTotal").innerHTML = fmtYen(t.total) + (t.from ? "<small>〜</small>" : "") + "<small>（税込）</small>";
-        /* 修正の権利：サポート分（2回）を合算して見せる（公開後の色の変更も修正の対象だが、回数の表示はサポート分だけを数える） */
-        var revHtml = "";
-        var revTotal = 0;
-        if (planKey() === "p50000" && state.selfEditOff){
-          revHtml += '<li><span>編集画面の永久使い放題</span><span class="so-price">取り消し済み（今の色と内容のまま使えます）</span></li>';
-        } else if (planKey() === "p50000"){
-          revHtml += '<li><span>編集画面の永久使い放題（プランに含まれます）</span><span class="so-price">月額はかかりません</span></li>';
+        /* ご希望：選んだプラン・オプションは、お金を受けずに希望として並べる */
+        var wishHtml = "";
+        (state.options || []).forEach(function(id){
+          var o = OPTIONS[id];
+          if (!o) return;
+          wishHtml += '<li><span>' + esc(o.name) + '</span><span class="so-price">希望（別途 ' + o.price + (o.from ? "〜" : "") + '・受付のあとにご連絡します）</span></li>';
+        });
+        if (!wishHtml){
+          wishHtml = '<li class="so-none">ご希望は、まだありません（受付のあとでも、ご連絡で追加できます）</li>';
         }
-        if (planKey() === "p10000"){
-          revHtml += '<li><span>サポート分（プランに含まれます）</span><span class="so-price">修正2回まで無料</span></li>';
-          revTotal += 2;
-        } else if (state.options && state.options.indexOf("support") >= 0){
-          revHtml += '<li><span>サポート分</span><span class="so-price">修正2回まで無料</span></li>';
-          revTotal += 2;
-        }
-        if (revTotal > 0){
-          revHtml += '<li><span>修正の権利の合計</span><span class="so-price">' + revTotal + '回分</span></li>';
-        }
-        if (!revHtml){
-          revHtml = '<li class="so-none">修正の権利は、まだ付いていません</li>';
-        }
-        document.getElementById("sumRevList").innerHTML = revHtml;
+        document.getElementById("sumRevList").innerHTML = wishHtml;
       }
       function toSummary(){
         if (!modeIsDialog) setMode(true);
@@ -5417,8 +5388,8 @@ header.site-head { display: none !important; }
       function renderPlanChange(){
         var cur = PLANS[planKey()];
         addKun(["プランはどれに変えようか？",
-          "今は<strong>" + cur.price + "（" + esc(cur.name) + "）</strong>だよ。",
-          "変えると、右の内容の確認と合計金額がその場で変わるよ。"]);
+          "お支払いは<strong>5,000円</strong>で固定だよ。",
+          "プランの違いは、ご希望として右の内容の確認に反映されるよ。"]);
         var html = '<p class="ct-label">プランを選んでください</p>';
         Object.keys(PLANS).forEach(function(k){
           var p = PLANS[k];
@@ -5432,7 +5403,7 @@ header.site-head { display: none !important; }
         control.querySelectorAll(".plan-choice").forEach(function(btn){
           btn.addEventListener("click", function(){
             var prevKey2 = planKey();
-            state.plan = btn.getAttribute("data-plan");
+            state.plan = wishFromPlan(btn.getAttribute("data-plan"));
             if (state.plan === "p50000") markUpgraded50(prevKey2); else justUpgraded50 = false;
             state.selfEditOff = false;
             var p = PLANS[state.plan];
@@ -5443,7 +5414,7 @@ header.site-head { display: none !important; }
             addDone("プランを変更", p.price + " " + p.name);
             renderSummary();
             addKun(["プランを<strong>" + p.price + "（" + esc(p.name) + "）</strong>に変えたよ、ワンッ！",
-              "右の内容の確認と合計金額に反映しておいたよ。ほかに変えたいことある？"]);
+              "右の内容の確認の「ご希望」に反映しておいたよ。ほかに変えたいことある？"]);
             slideToQaTopic("price");
             renderClosingControl();
           });
@@ -5451,38 +5422,38 @@ header.site-head { display: none !important; }
         document.getElementById("pcCancel").addEventListener("click", renderClosingControl);
       }
       function renderOptionsChange(){
-        addKun(["オプションは、どこを変えようか？",
-          "足したいものを押すと追加、追加済みのものを押すと外れるよ。",
-          "合計金額は、その場で変わるよ。"]);
+        addKun(["ご希望は、どこを変えようか？",
+          "希望するものを押すと希望に入り、希望済みのものを押すと外れるよ。",
+          "お支払いは5,000円のままで、変わらないよ。"]);
         renderOptionsControl();
       }
       function renderOptionsControl(){
         var t = calcTotal();
-        var html = '<p class="ct-label">オプションを足す・減らす</p><div class="opt-list">';
+        var html = '<p class="ct-label">ご希望があれば、タップしてください（今回はお支払いに含まれません）</p><div class="opt-list">';
         Object.keys(OPTIONS).forEach(function(id){
           if (id === "support" && planKey() === "p10000") return;    /* サポートは10,000円プランに含まれているため出さない */
           var o = OPTIONS[id];
           var on = state.options.indexOf(id) >= 0;
           html += '<button type="button" class="opt-toggle' + (on ? " on" : "") + '" data-opt="' + id + '">' +
             '<span class="ot-main"><span class="ot-name">' + o.name + '</span><span class="ot-note">' + o.note + '</span></span>' +
-            '<span class="ot-side"><span class="ot-price">＋ ' + o.price + (o.from ? "〜" : "") + '</span><span class="ot-state">' + (on ? "追加済み（押すと外れます）" : "追加する") + '</span></span></button>';
+            '<span class="ot-side"><span class="ot-price">別途 ' + o.price + (o.from ? "〜" : "") + '</span><span class="ot-state">' + (on ? "希望済み（押すと外れます）" : "希望する") + '</span></span></button>';
         });
         html += '</div>';
-        html += '<p class="opt-total">いまの合計：<strong>' + fmtYen(t.total) + (t.from ? "〜" : "") + '（税込）</strong></p>' +
-          '<button type="button" class="ct-next" id="optDone" style="width:100%;">オプションはこれでOK</button>';
+        html += '<p class="opt-total">お支払いは<strong>5,000円（税込）のみ</strong>です。ご希望は、受付のあと工房からご連絡します</p>' +
+          '<button type="button" class="ct-next" id="optDone" style="width:100%;">ご希望はこれでOK</button>';
         control.innerHTML = html;
         control.querySelectorAll("[data-opt]").forEach(function(btn){
           btn.addEventListener("click", function(){
             var id = btn.getAttribute("data-opt");
             var i = state.options.indexOf(id);
-            if (i >= 0){ state.options.splice(i, 1); addDone("オプションを外した", OPTIONS[id].name); }
-            else { state.options.push(id); addDone("オプションを追加", OPTIONS[id].name + "（＋ " + OPTIONS[id].price + (OPTIONS[id].from ? "〜" : "") + "）"); }
+            if (i >= 0){ state.options.splice(i, 1); addDone("ご希望を外した", OPTIONS[id].name); }
+            else { state.options.push(id); addDone("ご希望を追加", OPTIONS[id].name + "（別途 " + OPTIONS[id].price + (OPTIONS[id].from ? "〜" : "") + "）"); }
             renderSummary();
             renderOptionsControl();
           });
         });
         document.getElementById("optDone").addEventListener("click", function(){
-          addKun("オプションはこれで決まりだね、ワンッ！右の画面に反映しておいたよ。ほかに変えたいことある？");
+          addKun("ご希望はこれで決まりだね、ワンッ！右の画面に反映しておいたよ。ほかに変えたいことある？");
           slideToQaTopic("price");
           renderClosingControl();
         });
