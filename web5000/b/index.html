@@ -675,6 +675,11 @@
       .fv-thumbs-note{ font-size:14px; color:var(--ink-2); margin:12px 0 0; line-height:1.6; }
       /* ----- 写真を選ぶ画面（層）：試作では見本の写真プールから選ぶ ----- */
       .photo-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; overflow-y:auto; overflow-x:hidden; padding:4px 22px 22px; min-height:0; }
+      .photo-cat{ grid-column:1 / -1; font-weight:700; font-size:14px; padding:10px 2px 0; }
+      .fv-block{ border-top:1px dashed var(--line); margin-top:14px; padding-top:12px; }
+      .fv-block-head{ display:flex; justify-content:space-between; align-items:center; font-weight:700; margin-bottom:8px; }
+      .fv-block-head button{ font:inherit; font-size:13px; background:#fff; border:1.5px solid var(--line); border-radius:8px; padding:4px 10px; cursor:pointer; }
+      .fv-block select{ font:inherit; padding:6px 8px; border:1.5px solid var(--line); border-radius:8px; background:#fff; max-width:100%; }
       .photo-pick{ padding:0; min-width:0; border:2px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; cursor:pointer; font-family:inherit; color:var(--ink); text-align:left; }
       /* 画像の入口の選び方：本番の流れ（ギャラリーから／端末から）に合わせた2つの入口。
          試作では、どちらの入口からも見本の写真プールで代用する */
@@ -1586,7 +1591,7 @@
       }
       .msg-leftover .ml-copy{ width:100%; }
     </style>
-  <script src="./img-data-b1.js"></script><script src="./img-data-b2.js"></script><script>document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll('img[src^="assets/"]').forEach(function(im){var k=im.getAttribute("src").slice(7);if(window.__IMGB&&window.__IMGB[k])im.src=window.__IMGB[k];});});</script></head>
+  <script src="./img-data-b1.js"></script><script src="./img-data-b2.js"></script><script src="./img-data-b3.js"></script><script>document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll('img[src^="assets/"]').forEach(function(im){var k=im.getAttribute("src").slice(7);if(window.__IMGB&&window.__IMGB[k])im.src=window.__IMGB[k];});});</script></head>
   <body>
     <!-- ================= SITE HEAD（ポートフォリオと共通の頭） ================= -->
     <header class="site-head">
@@ -1934,16 +1939,7 @@
                 </div>
                 <div class="sched-card">
                   <h2>相談の日程を選びましょう</h2>
-                  <p class="sc-lead">まず、相談しやすい曜日と時間帯の目安を選んでください。そのあと「予約ページで日程を選ぶ」を押すと、実際のカレンダーが開いて、日時を決められます。</p>
-                  <div class="slot-grid">
-                    <button type="button" class="slot-btn" data-slot="平日の午前">平日の午前</button>
-                    <button type="button" class="slot-btn" data-slot="平日の午後">平日の午後</button>
-                    <button type="button" class="slot-btn" data-slot="平日の夕方">平日の夕方</button>
-                    <button type="button" class="slot-btn" data-slot="土日の午前">土日の午前</button>
-                    <button type="button" class="slot-btn" data-slot="土日の午後">土日の午後</button>
-                    <button type="button" class="slot-btn" data-slot="いつでも大丈夫">いつでも大丈夫</button>
-                  </div>
-                  <p class="sched-note" id="schedNote">目安を選ばなくても、そのまま予約ページへ進めます。</p>
+                  <p class="sc-lead">「予約ページで日程を選ぶ」を押すと、実際のカレンダーが開いて、日時を決められます。</p>
                   <div class="sched-actions">
                     <a class="btn btn-orange" id="schedBook" href="https://calendar.app.google/ZPfrdzgrSCGnCkaaA" target="_blank" rel="noopener">予約ページで日程を選ぶ →</a>
                     <button type="button" class="btn btn-ink-line" id="schedBack">← 内容の確認に戻る</button>
@@ -2034,9 +2030,10 @@
         <div class="photo-source" id="photoSource">
           <button type="button" class="photo-source-btn" data-psrc="gallery" aria-pressed="false">ギャラリーから選ぶ</button>
           <button type="button" class="photo-source-btn" data-psrc="device" aria-pressed="false">端末（デバイス）から選ぶ</button>
-          <p class="photo-source-note">本番では、選んだ入口から写真を選んで登録します。試作では、どちらの入口からも見本の写真で代用します。</p>
+          <p class="photo-source-note">ギャラリーには、見本の写真と工房の写真（カテゴリー別）があります。端末から選ぶと、お持ちの写真をそのまま使えます。</p>
         </div>
         <div class="photo-grid" id="photoGrid" hidden></div>
+          <input type="file" id="photoFile" accept="image/*" hidden />
       </div>
     </div>
 
@@ -2105,6 +2102,9 @@
         { src:(window.__IMGB&&window.__IMGB["sample-soba.webp"]||"assets/sample-soba.webp"), alt:"そばの写真", name:"そば" },
         { src:(window.__IMGB&&window.__IMGB["sample-sushi.webp"]||"assets/sample-sushi.webp"), alt:"寿司の写真", name:"寿司" }
       ];
+      /* 工房ギャラリー（カテゴリー付き）を写真プールの後ろに足す。先頭の見本分は「この見本の写真」 */
+      PHOTO_POOL.forEach(function(p){ if (!p.cat) p.cat = "この見本の写真"; });
+      if (window.__GALLERY){ window.__GALLERY.forEach(function(g){ PHOTO_POOL.push({ src:g.src, alt:g.alt, name:g.name, cat:"工房の写真：" + g.cat }); }); }
       var PHOTO_POSITIONS = [
         { id:"top", label:"一番上（タイトルのすぐ下）", where:"タイトルの下" },
         { id:"afterIntro", label:"「お店について」の後", where:"「お店について」の下" },
@@ -2211,14 +2211,48 @@
       }
       /* ----- 画像を選ぶ画面（層）：本番の流れは「入口（ギャラリー／端末）を選ぶ → 写真を選んで登録」。
          試作では、どちらの入口からも見本の写真プールで代用する ----- */
-      var photoPickTarget = -1;   /* -1＝新しく追加／0以上＝その番号の画像を変更する */
+      var photoPickTarget = -1;
+      var photoPickBlock = -1;   /* -1＝新しく追加／0以上＝その番号の画像を変更する */
       var photoPickFrom = "form"; /* 開いた場所（form＝一覧入力／dialog＝対話／wish＝内容の変更） */
       var photoPickMode = "photos"; /* photos＝追加写真／hero＝キャッチ画像 */
       /* キャッチ画像を選ぶ入口：追加写真と同じ流れ（入口を選ぶ → 写真を選ぶ）で開く */
       function openHeroPicker(from){
         openPhotoPicker(-2, from || "form");
       }
-      function openPhotoPicker(target, from){
+      function photoBlocks(){
+        if (!state.photoBlocks) state.photoBlocks = [];
+        return state.photoBlocks;
+      }
+      function renderPhotoBlocks(){
+        var box = document.getElementById("fvPhotoBlocks");
+        var addBtn = document.getElementById("fvBlockAdd");
+        var on = !!(state.photos && state.photos.enabled);
+        if (addBtn){ addBtn.hidden = !on; addBtn.disabled = (1 + photoBlocks().length) >= 7; }
+        if (!box) return;
+        box.hidden = !on;
+        if (!on){ box.innerHTML = ""; return; }
+        box.innerHTML = photoBlocks().map(function(blk, bi){
+          var items = blk.items || [];
+          var thumbs = items.map(function(pi, ii){
+            var pp = PHOTO_POOL[pi % PHOTO_POOL.length];
+            return '<div class="fv-thumb"><img src="' + pp.src + '" alt="' + pp.alt + '" /><div class="fv-thumb-btns"><button type="button" data-breplace="' + bi + ':' + ii + '">画像を変更する</button><button type="button" data-bdel="' + bi + ':' + ii + '">削除</button></div></div>';
+          }).join("");
+          var posOpts = PHOTO_POSITIONS.map(function(pp2){ return '<option value="' + pp2.id + '"' + (blk.position === pp2.id ? ' selected' : '') + '>' + pp2.label + '</option>'; }).join("");
+          return '<div class="fv-block">'
+            + '<div class="fv-block-head"><span>写真ブロック ' + (bi + 2) + '</span><button type="button" data-bremove="' + bi + '">ブロックを削除</button></div>'
+            + '<p class="fv-pos-label">入れる位置 <select data-bpos="' + bi + '">' + posOpts + '</select></p>'
+            + '<div class="fv-thumbs">' + thumbs + '</div>'
+            + '<div class="fv-pick-row"><button type="button" class="ct-add fv-photo-add" data-badd="' + bi + '"' + (items.length >= 4 ? ' disabled' : '') + '>画像を追加する</button></div>'
+            + '</div>';
+        }).join("");
+        box.querySelectorAll("[data-badd]").forEach(function(b){ b.addEventListener("click", function(){ openPhotoPicker(-1, "form", parseInt(b.getAttribute("data-badd"), 10)); }); });
+        box.querySelectorAll("[data-breplace]").forEach(function(b){ b.addEventListener("click", function(){ var pr = b.getAttribute("data-breplace").split(":"); openPhotoPicker(parseInt(pr[1], 10), "form", parseInt(pr[0], 10)); }); });
+        box.querySelectorAll("[data-bdel]").forEach(function(b){ b.addEventListener("click", function(){ var pr = b.getAttribute("data-bdel").split(":"); var blk = photoBlocks()[parseInt(pr[0], 10)]; if (blk && blk.items) blk.items.splice(parseInt(pr[1], 10), 1); renderPreview("photos"); syncFormFromState(); }); });
+        box.querySelectorAll("[data-bremove]").forEach(function(b){ b.addEventListener("click", function(){ photoBlocks().splice(parseInt(b.getAttribute("data-bremove"), 10), 1); renderPreview("photos"); syncFormFromState(); }); });
+        box.querySelectorAll("[data-bpos]").forEach(function(sel){ sel.addEventListener("change", function(){ var blk = photoBlocks()[parseInt(sel.getAttribute("data-bpos"), 10)]; if (blk) blk.position = sel.value; renderPreview("photos"); }); });
+      }
+      function openPhotoPicker(target, from, blockIdx){
+        photoPickBlock = (typeof blockIdx === "number") ? blockIdx : -1;
         photoPickMode = target === -2 ? "hero" : "photos";
         photoPickTarget = (typeof target === "number") ? target : -1;
         photoPickFrom = from || "form";
@@ -2227,7 +2261,9 @@
           : (photoPickTarget >= 0 ? "画像を変更する" : "画像を追加する");
         var grid = document.getElementById("photoGrid");
         grid.innerHTML = PHOTO_POOL.map(function(p, i){
-          return '<button type="button" class="photo-pick" data-ppick="' + i + '"><img src="' + p.src + '" alt="' + p.alt + '" /><span>' + p.name + '</span></button>';
+          var head = "";
+          if (p.cat && p.cat !== (i > 0 ? PHOTO_POOL[i - 1].cat : null)){ head = '<div class="photo-cat">' + p.cat + '</div>'; }
+          return head + '<button type="button" class="photo-pick" data-ppick="' + i + '"><img src="' + p.src + '" alt="' + p.alt + '" /><span>' + p.name + '</span></button>';
         }).join("");
         grid.hidden = true;   /* 開くたびに、入口を選ぶところから始める */
         var note = document.getElementById("photoPickNote");
@@ -2239,6 +2275,11 @@
             b.setAttribute("aria-pressed", "false");
             b.onclick = function(){
               src.querySelectorAll("[data-psrc]").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+              if (b.getAttribute("data-psrc") === "device"){
+                var pf = document.getElementById("photoFile");
+                if (pf){ pf.value = ""; pf.click(); }
+                return;
+              }
               grid.hidden = false;
               if (note) note.textContent = photoPickMode === "hero"
                 ? "キャッチ画像にしたい画像を押してください。押した画像が、プレビューの一番上にその場で切り替わります。"
@@ -2246,6 +2287,20 @@
                 ? "変更したい画像を押してください。押した画像に、その場で差し替わります。"
                 : "入れたい画像を押してください。押した画像が、その場で見本に入ります。");
             };
+          });
+        }
+        var photoFileEl = document.getElementById("photoFile");
+        if (photoFileEl && !photoFileEl._wired){
+          photoFileEl._wired = true;
+          photoFileEl.addEventListener("change", function(){
+            var f = photoFileEl.files && photoFileEl.files[0];
+            if (!f) return;
+            var rd = new FileReader();
+            rd.onload = function(){
+              PHOTO_POOL.push({ src: rd.result, alt: "端末から選んだ写真", name: "端末の写真", cat: "端末から選んだ写真" });
+              choosePhoto(PHOTO_POOL.length - 1);
+            };
+            rd.readAsDataURL(f);
           });
         }
         grid.querySelectorAll("[data-ppick]").forEach(function(b){
@@ -2277,13 +2332,19 @@
           return;
         }
         if (!state.photos) return;
-        var items = ensurePhotoItems();
+        var items;
+        if (photoPickBlock >= 0 && state.photoBlocks && state.photoBlocks[photoPickBlock]){
+          var blkT = state.photoBlocks[photoPickBlock];
+          items = blkT.items || (blkT.items = []);
+        } else {
+          items = ensurePhotoItems();
+        }
         if (photoPickTarget >= 0 && photoPickTarget < items.length){
           items[photoPickTarget] = poolIdx;
         } else if (items.length < 4){
           items.push(poolIdx);
         }
-        state.photos.count = Math.max(1, items.length);
+        if (photoPickBlock < 0) state.photos.count = Math.max(1, items.length);
         closePhotoPicker();
         renderPreview("photos");
         syncFormFromState();
@@ -2366,6 +2427,22 @@
           }
         } else if (ph){
           ph.remove();
+        }
+        document.querySelectorAll(".pv-photos-extra").forEach(function(n){ n.remove(); });
+        if (body && state.photos && state.photos.enabled){
+          (state.photoBlocks || []).forEach(function(blk){
+            var bItems = blk.items || [];
+            if (!bItems.length) return;
+            var div = document.createElement("div");
+            div.className = "pv-photos pv-photos-extra";
+            var bImgs = "";
+            bItems.forEach(function(pi){ var pp = PHOTO_POOL[pi % PHOTO_POOL.length]; bImgs += '<img src="' + pp.src + '" alt="' + pp.alt + '" />'; });
+            div.innerHTML = '<span class="pvp-label">写真</span><div class="pv-photos-grid' + (bItems.length === 1 ? " n1" : "") + '">' + bImgs + '</div>';
+            if (blk.position === "afterIntro"){ var a1 = document.getElementById("pvIntroSec"); if (a1) a1.parentNode.insertBefore(div, a1.nextSibling); else body.appendChild(div); }
+            else if (blk.position === "afterMenu"){ var a2 = document.getElementById("pvMenuSec"); if (a2) a2.parentNode.insertBefore(div, a2.nextSibling); else body.appendChild(div); }
+            else if (blk.position === "bottom"){ body.appendChild(div); }
+            else { body.insertBefore(div, body.firstChild); }
+          });
         }
         if (flashKey){
           var target = { genre:pvEls.genre, name:pvEls.name, catch:pvEls.catch, notice:pvEls.notice, intro:pvEls.intro,
@@ -5413,8 +5490,7 @@
         stage = "schedule";
         flipTo(document.getElementById("faceSchedule"));
         addKun(["日程選びだね、了解クン！",
-          "右の画面で、相談しやすい<strong>曜日と時間帯</strong>の目安を選んでね。",
-          "そのあと「予約ページで日程を選ぶ」を押すと、実際のカレンダーで日時を決められるよ。"]);
+          "右の画面の「予約ページで日程を選ぶ」を押すと、実際のカレンダーで日時を決められるよ。"]);
         control.innerHTML = '<p class="ct-label">日程を選んでいます</p>';
         updateMobileBtn();
         if (isNarrow()) closePanel();
@@ -5470,7 +5546,7 @@
 
       /* 一覧入力の写真サムネイル：いま見本に入っている写真を小さく並べ、
          1枚ずつ「差し替え」（写真を選ぶ画面で差し替え）と「削除」ができる形にする */
-      function renderFormPhotoThumbs(){
+      function renderFormPhotoThumbs(){ renderPhotoBlocks();
         var box = document.getElementById("fvPhotoThumbs");
         if (!box) return;
         var list = photoList();
@@ -5585,7 +5661,9 @@
           '</div>' +
           '<div class="fv-pick-row"><button type="button" class="ct-add fv-photo-add" id="fvPhotoPick">画像を追加する</button></div>' +
           '<div class="fv-thumbs" id="fvPhotoThumbs"></div>' +
-          '</div>';
+          '</div>' +
+          '<div id="fvPhotoBlocks"></div>' +
+          '<div class="fv-pick-row"><button type="button" class="ct-add" id="fvBlockAdd">＋ 写真ブロックを追加する</button></div>';
         pg.innerHTML = mword(pg.innerHTML);
         formView.insertBefore(pg, finish);
         pg.querySelector("#fvPhotoToggle").addEventListener("click", function(){
@@ -5614,6 +5692,10 @@
           });
         });
         pg.querySelector("#fvPhotoPick").addEventListener("click", function(){ openPhotoPicker(-1, "form"); });
+        pg.querySelector("#fvBlockAdd").addEventListener("click", function(){
+          photoBlocks().push({ position: "bottom", items: [] });
+          renderPhotoBlocks();
+        });
       }
 
       /* ================= 案内役と一緒に作るパターン =================
