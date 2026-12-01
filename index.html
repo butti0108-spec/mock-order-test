@@ -15,8 +15,8 @@
       body.seam-persp { perspective: 1400px; }
       .sheet-out { animation: seamOut .26s ease-in forwards; }
       .sheet-in { animation: seamIn .3s ease-out; }
-      @keyframes seamOut { from { transform: rotateY(0deg); opacity: 1; } to { transform: rotateY(88deg); opacity: .3; } }
-      @keyframes seamIn { from { transform: rotateY(-88deg); opacity: .3; } to { transform: rotateY(0deg); opacity: 1; } }
+      @keyframes seamOut { from { transform: rotateY(0deg); } to { transform: rotateY(88deg); } }
+      @keyframes seamIn { from { transform: rotateY(-88deg); } to { transform: rotateY(0deg); } }
       /* Web／アプリは画面全体ではなく、右パネルの場所に開く窓にする。
          上のタブと左の対話は残る。バーの形は両方で同じにする。 */
       .win { position: fixed; z-index: 9999; background: #FAF8F5; flex-direction: column; box-shadow: -4px 0 24px rgba(0,0,0,.14); }
@@ -25,7 +25,7 @@
       .win-pill { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; color: #fff; font-size: 13px; font-weight: 700; }
     </style>
     
-  <link rel="stylesheet" crossorigin href="./assets/index-288mkwvj.css"><script src="./assets/img-data-1.js"></script><script src="./assets/img-data-2.js"></script><script src="./assets/img-data-3.js"></script><script src="./assets/img-data-4.js"></script><script src="./assets/img-data-5.js"></script><script src="./assets/img-data-6.js"></script><script src="./assets/local-actions.js"></script><script type="module" crossorigin src="./assets/index-b453xsfy.js"></script></head>
+  <link rel="stylesheet" crossorigin href="./assets/index-5dt7x31d.css"><script src="./assets/img-data-1.js"></script><script src="./assets/img-data-2.js"></script><script src="./assets/img-data-3.js"></script><script src="./assets/img-data-4.js"></script><script src="./assets/img-data-5.js"></script><script src="./assets/img-data-6.js"></script><script src="./assets/local-actions.js"></script><script type="module" crossorigin src="./assets/index-qee7w856.js"></script></head>
   <body>
     <div
       data-generated-space-root=""
@@ -112,7 +112,7 @@
           var faces = r && r.faces;
           var col = r && r.col;
           document.body.classList.add("seam-persp");
-          if (col) col.style.perspective = "1400px";
+          if (col) { col.style.perspective = "1400px"; col.style.background = "#FAF8F5"; }
           if (faces) faces.classList.add("sheet-out");
           openWin = { el: el, faces: faces, col: col };
           setTimeout(function () {
@@ -122,7 +122,7 @@
             setTimeout(function () {
               el.classList.remove("sheet-in");
               document.body.classList.remove("seam-persp");
-              if (col) col.style.perspective = "";
+              if (col) { col.style.perspective = ""; col.style.background = ""; }
             }, 320);
           }, 270);
         }
@@ -130,7 +130,7 @@
           var faces = openWin && openWin.el === el ? openWin.faces : null;
           var col = openWin && openWin.el === el ? openWin.col : null;
           document.body.classList.add("seam-persp");
-          if (col) col.style.perspective = "1400px";
+          if (col) { col.style.perspective = "1400px"; col.style.background = "#FAF8F5"; }
           el.classList.add("sheet-out");
           setTimeout(function () {
             el.classList.remove("sheet-out");
@@ -141,11 +141,11 @@
               setTimeout(function () {
                 faces.classList.remove("sheet-in");
                 document.body.classList.remove("seam-persp");
-                if (col) col.style.perspective = "";
+                if (col) { col.style.perspective = ""; col.style.background = ""; }
               }, 320);
             } else {
               document.body.classList.remove("seam-persp");
-              if (col) col.style.perspective = "";
+              if (col) { col.style.perspective = ""; col.style.background = ""; }
             }
           }, 270);
         }
@@ -163,6 +163,8 @@
           seamClose(overlay);
         }
         document.getElementById("web5000-close").addEventListener("click", closeWeb5000);
+        // 窓の中身は先に読み込んでおく。開いた瞬間に白い空白が出ないようにするため。
+        if (!frame.getAttribute("src")) frame.setAttribute("src", "./web5000/index.html");
         var appcOverlay = document.getElementById("appc-overlay");
         var appcFrame = document.getElementById("appc-frame");
         function openAppc() {
@@ -171,6 +173,7 @@
         }
         function closeAppc() { seamClose(appcOverlay); }
         document.getElementById("appc-close").addEventListener("click", closeAppc);
+        if (!appcFrame.getAttribute("src")) appcFrame.setAttribute("src", "./appc/index.html");
         function isAppEntryText(text) {
           return text.indexOf("記録や管理に使うアプリを作りたい") === 0 ||
             text === "専用アプリ作成";
