@@ -91,6 +91,7 @@
         }
         // 右パネルの場所（タブ行の下）を実測して、窓はそこにだけ開く。
         var openWin = null;
+        var kunHiddenEls = [];
         function panelRegion() {
           var tabs = document.querySelectorAll("button");
           var tab = null;
@@ -119,21 +120,20 @@
         function seamBgFor(el) {
           return (typeof appcOverlay !== "undefined" && el === appcOverlay) ? "#EDF0F4" : "#FAF8F5";
         }
-        var kunLayerHidden = null;
-        function hideKunLayer() {
+        function hideKunLayer(){
+          kunHiddenEls = [];
           var layer = document.querySelector("div.fixed.z-40");
-          if (layer && layer.style.visibility !== "hidden") {
-            kunLayerHidden = layer;
-            layer.style.visibility = "hidden";
-            layer.style.pointerEvents = "none";
+          if (layer) kunHiddenEls.push(layer);
+          var r = panelRegion();
+          if (r && r.col && r.col.parentElement) {
+            var sib = r.col.parentElement.querySelector(":scope > aside");
+            if (sib && kunHiddenEls.indexOf(sib) < 0) kunHiddenEls.push(sib);
           }
+          kunHiddenEls.forEach(function (el) { el.style.visibility = "hidden"; });
         }
-        function restoreKunLayer() {
-          if (kunLayerHidden) {
-            kunLayerHidden.style.visibility = "";
-            kunLayerHidden.style.pointerEvents = "";
-            kunLayerHidden = null;
-          }
+        function restoreKunLayer(){
+          kunHiddenEls.forEach(function (el) { el.style.visibility = ""; });
+          kunHiddenEls = [];
         }
         function seamOpen(el) {
           hideKunLayer();

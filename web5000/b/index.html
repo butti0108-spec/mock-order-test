@@ -1901,11 +1901,11 @@
               <div id="faceSummary" hidden>
                 <div class="face-head">
                   <span class="fh-title">話がまとまりました</span>
-                  <span class="fh-note">決まった内容と金額です。各項目の「取り消す」でも、左の<span class="gname">クン</span>への相談でも変えられます。</span>
+                  <span class="fh-note">決まった内容と金額です。付けた項目は「取り消す」で外せて、左の<span class="gname">クン</span>への相談でも変えられます。</span>
                 </div>
                 <div class="summary-card">
                   <h2>こういう内容で、話がまとまりました</h2>
-                  <p class="sum-lead">いま決まっている金額と、あなたの希望です。お支払いの前に、要らない項目があれば「取り消す」で外せます。外すと、合計がその場で下がります。</p>
+                  <p class="sum-lead">いま決まっている金額と、あなたの希望です。お支払いの前に、付けた項目があれば「取り消す」で外せます。外すと、合計がその場で下がります。</p>
 
                   <div class="sum-sec" style="border-top:none; margin-top:6px; padding-top:8px;">
                     <h3>お支払いの内容</h3>
@@ -1930,7 +1930,7 @@
                     <span class="sum-total-label">合計</span>
                     <span class="sum-total" id="sumTotal">5,000円<small>（税込）</small></span>
                   </div>
-                  <p class="sum-total-note">上の「お支払いの内容」を合わせた金額です。「取り消す」を押すと、その金額がその場で引かれます。左の<span class="gname">クン</span>との対話で変えた時も、この合計にその場で反映されます。</p>
+                  <p class="sum-total-note">上の「お支払いの内容」を合わせた金額です。付けた項目を「取り消す」と、その金額がその場で引かれます。左の<span class="gname">クン</span>との対話で変えた時も、この合計にその場で反映されます。</p>
 
                   <div class="sum-consult">
                     <h3>この内容で、お支払いに進みますか？</h3>
@@ -5283,8 +5283,11 @@
           addKun(["ワンッ！ 話がまとまったね！",
             "右の画面に、<strong>決まった内容と金額</strong>を大きく出しておいたよ。",
             "どのプランでいくらか、あなたの希望、希望しているオプションが、全部そこに出ているよ。"]);
+          var hasCancel = payLines().some(function(l){ return l.kind !== "base" && l.kind !== "info"; });
           addKun(["この内容でよかったら、右の画面の<strong>「この金額で決済する」</strong>からお支払いに進んでね。",
-            "要らない項目があれば、各項目の<strong>「取り消す」</strong>で、その場で外せるよ。",
+            hasCancel
+              ? "要らない項目があれば、各項目の<strong>「取り消す」</strong>で、その場で外せるよ。"
+              : "変えたいところがあれば、下の<strong>「変えたいところがある」</strong>から戻って直せるよ。",
             "決める前に相談したい時は、その下から日程の調整もできるよ。"]);
         }
         renderClosingControl();
@@ -5598,7 +5601,7 @@
         flipTo(document.getElementById("facePayment"));
         addKun(["お支払いの画面に進んだよ、ワンッ！",
           "金額は<strong>" + fmtYen(t.total) + (t.from ? "〜" : "") + "（税込）</strong>だよ。",
-          "内容を変えたくなったら、右の画面の「内容の確認に戻る」から戻れるよ。戻れば、項目の取り消しもできるよ。"]);
+          "内容を変えたくなったら、右の画面の「内容の確認に戻る」から戻れるよ。戻れば、内容の見直しもできるよ。"]);
         control.innerHTML = '<p class="ct-label">' + GUIDE[guide].name + 'からの案内</p>';
         updateMobileBtn();
         if (isNarrow()) closePanel();
