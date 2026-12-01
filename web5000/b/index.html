@@ -459,15 +459,15 @@
            （2行に折れると、その分だけ下にはみ出して見えなくなるため） */
         .panel .full-ctl-row .btn, .panel .full-ctl-row .ct-next{ min-height:36px; font-size:.85rem; }
       }
-      /* ----- 見本の全体表示の「確認と決定」は、右側（プレビュー側）に出す -----
-         決める対象を見ながら、同じ側で決められる形にする。左の対話側に残すのは
-         色のパターンの選択だけ（選択肢は対話の中に出す形を維持する）。
-         見本ページは縦に長いので、確認の選択肢（色を細かく変える／自己編集し放題）は
-         見本の上に置いて、開いた瞬間に見えるようにする。決定の2ボタンは右側の列の
-         下端に吸着させ、見本をどこまでスクロールしても見える場所に残す
+      /* ----- 見本の全体表示では、選択は全部左（対話側）、右はプレビューだけ -----
+         確認の選択肢（色を細かく変える／自己編集し放題）も、色のパターンと同じ
+         左の対話側（.full-ctl の中、色のパターンのすぐ下）に置き、開いた瞬間に
+         見えるようにする。右側の列に残すのは見本の表示だけ。
+         決定の2ボタンは今回の対象外で、従来どおり右側の列の下端に吸着させ、
+         見本をどこまでスクロールしても見える場所に残す
          （見本の下に置くと、最初の画面では見える範囲の外に消えてしまうため）。
          決定の2ボタンは、左パネル用に詰めた .full-ctl の寸法ではなく、通常の大きさに戻す */
-      .full-confirm{ margin:2px 0 14px; }
+      .full-confirm{ margin:10px 0 0; }
       .full-confirm .fc-label{ font-size:14px; font-weight:900; letter-spacing:.1em; color:var(--orange-deep); margin:0 0 9px; line-height:1.5; }
       .full-decide-bar{
         position:sticky; bottom:10px; z-index:6; margin-top:14px;
@@ -1812,12 +1812,9 @@
                   </div>
                   <div id="selFull" hidden>
                     <p class="sel-q" id="selFullTitle">見本の全体</p>
-                    <!-- 確認の選択肢（色を細かく変える／自己編集し放題）は、見本の上（右側）に出す。
-                         見本ページは縦に長いので、見本の下に置くと開いた画面では見える範囲の外に
-                         消えてしまう。開いた瞬間に見える場所に置く。
-                         左の対話側に残すのは、色のパターンの選択だけ。
-                         中身は renderFullControl が場面ごとに描く -->
-                    <div class="full-confirm" id="fullConfirm" hidden></div>
+                    <!-- 右側の列はプレビューだけ（見本の表示のみ）。
+                         確認の選択肢（色を細かく変える／自己編集し放題）は左の対話側に置く：
+                         renderFullControl が色のパターンのすぐ下に描く -->
                     <div class="pv-frame">
                       <div class="pv-bar" aria-hidden="true">
                         <span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-dot"></span>
@@ -1833,11 +1830,11 @@
                 </div>
 
                 <!-- プレビュー -->
+                <!-- 見本を選んだ後の右はプレビューだけ：説明や金額の表示は
+                     右の中に同居させない（2026-12-01 本人決定）。ここに出すのは
+                     見本ページの枠（pv-frame）だけ。最後の「確認（内訳と合計）」は
+                     faceSummary として別に残る -->
                 <div class="preview-col" id="previewView" hidden>
-                  <div class="preview-cap">
-                    <span class="pc-title">できあがりの見本</span>
-                    <span class="pc-note" id="pcNote">レイアウトは固定で、入力した内容がそのまま入ります。</span>
-                  </div>
             <div class="pv-frame">
               <div class="pv-bar" aria-hidden="true">
                 <span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-dot"></span>
@@ -2573,9 +2570,9 @@
           else { barMove(document.getElementById("payDoBtn")); barMove(document.getElementById("payBack")); }
         } else if (faceOn("faceCreate")){
           /* 見本選びの「選び直す／もどる」は、画面の一番下に固定せず、右側の選択内容のすぐ下に置いたままにする。
-             見本の全体表示でも、右下の固定バー（stageBar）には何も出さない（確認の選択肢は見本の上の
-             fullConfirm に、決定の2ボタンは右側の列の下端に吸着する fullDecideBar に出す。
-             左の対話側に残すのは色のパターンの選択だけ） */
+             見本の全体表示でも、右下の固定バー（stageBar）には何も出さない（確認の選択肢は左の
+             対話側の fullConfirm に、決定の2ボタンは右側の列の下端に吸着する fullDecideBar に出す。
+             右側の列はプレビューだけ） */
         }
         stageBar.hidden = !stageBar.children.length;
         /* 見本の全体表示（色を決める場面）の間は、パネルに full-open を付けて
@@ -4393,7 +4390,7 @@
       function renderCustomPlaceControl(){
         if (!ensureCustomColors()) return;
         customOpen = true;
-        /* 色の設定を開いている間は、右側の確認と決定（fullConfirm／fullDecideBar）は隠す。
+        /* 色の設定を開いている間は、確認と決定（左の fullConfirm／右下端の fullDecideBar）は隠す。
            戻り道はドックの「確定して終わる」だけにし、終われば renderFullControl が出し直す */
         var fcHide = document.getElementById("fullConfirm");
         if (fcHide){ fcHide.hidden = true; fcHide.innerHTML = ""; }
@@ -4633,7 +4630,7 @@
         syncCuDock();
         addKun(["色は、これで<strong>確定</strong>だクン！",
           "選んだ色は、このまま作成にも引き継がれるよ。",
-          "作成中なら、あとから変えたくなっても、右の見本の上にある「色を細かく変える」からいつでも開き直せるよ（無料だよ）。公開したあとの変更は、修正（1回3,000円）で、工房が直すから反映まで数日お時間がかかるよ。",
+          "作成中なら、あとから変えたくなっても、左の対話にある「色を細かく変える」からいつでも開き直せるよ（無料だよ）。公開したあとの変更は、修正（1回3,000円）で、工房が直すから反映まで数日お時間がかかるよ。",
           "次は、右の画面の下に出ている「この見本で決める」を押してね。"]);
         renderFullControl();
         refreshStageBar();
@@ -4665,13 +4662,15 @@
         var already50 = planKey() === "p50000";
         var curPlan = PLANS[planKey()];
         var diff = PLANS.p50000.num - curPlan.num;
-        /* 左の対話側に出すのは、色のパターンの選択だけ（選択肢は対話の中に出す形を維持する）。
-           確認の選択肢（色を細かく変える → 自己編集し放題の選択）は、見本の上（右側・fullConfirm）に、
-           決定の2ボタン（決める／他の見本にする）は、右側の列の下端に吸着する帯（fullDecideBar）に出す。
-           見本ページは縦に長いので、全部を見本の下に置くと開いた画面では見える範囲の外に消えてしまう。
+        /* 選択は全部、左の対話側に出す：色のパターン＋確認の選択肢
+           （色を細かく変える → 自己編集し放題の選択）を、色のパターンのすぐ下に並べる。
+           右側の列はプレビューだけ（見本の表示のみ）。
+           決定の2ボタン（決める／他の見本にする）は今回の対象外で、従来どおり
+           右側の列の下端に吸着する帯（fullDecideBar）に出す。
            選択肢は開いた瞬間に見える場所に、決めるボタンはスクロールしても常に見える場所に置く */
         control.innerHTML = '<div class="full-ctl"><p class="ct-label">色のパターン</p>' +
           '<div class="color-swatches" id="colorGrid" role="group" aria-label="色のパターンを選ぶ"></div>' +
+          '<div class="full-confirm" id="fullConfirm" hidden></div>' +
           '</div>';
         renderColorPicker();
         var fc = document.getElementById("fullConfirm");
@@ -4903,7 +4902,7 @@
         if (!state.genre || state.genre === appliedGenreLabel) state.genre = t.genreLabel;
         appliedGenreLabel = t.genreLabel;
         renderPreview();
-        document.getElementById("pcNote").textContent = "選んだ見本「" + t.name + "」・" + (colorCustomOn ? "場所ごとに選んだ色" : "この色") + "のデザインです。レイアウトは固定で、入力した内容がそのまま入ります。";
+        /* 右のプレビューに説明文は同居させない（pcNote は廃止。2026-12-01） */
       }
       function startCreation(){
         if (!selTpl || stage === "create") return;
@@ -4911,26 +4910,20 @@
         applyTemplate(selTpl);
         document.getElementById("selectView").hidden = true;
         document.getElementById("previewView").hidden = false;
-        /* 色が決まった所で、作り方の選択肢を左の対話の中で出す（場面1）。
-           「一覧で作る」＝従来の一覧入力（本体）。「案内役と一緒に作る」＝
-           画像→お手紙→貼り付け→反映の順に案内役が案内するパターン。
-           どちらを選んでも、決めた内容は state に入り、最後は従来の
-           内容の確認・決済へ合流する */
+        /* 作成は「一覧で作る」だけ（2026-12-01 本人決定）：作り方の選択
+           （一覧／案内役と一緒に作る）は今回は出さず、作成を始めたら
+           そのまま一覧入力に入る。案内役と一緒に作るパターン
+           （画像→お手紙→貼り付け→反映、「何のAIを使うか」の案内・
+           お手紙の流れ）も今回は起動しない（guided は不活性のまま）。
+           決めた内容は state に入り、最後は従来の内容の確認・決済へ合流する */
         dialogStarted = true;   /* 一問一答は開始しない（締めの場面で案内役が出る時に、開始済みとして扱う） */
         guided = freshGuided();
-        guided.active = true;
-        guided.scene = "choice";
+        guided.active = false;
         stepPhase = "ask";
         stepIdx = STEPS.length + 3;   /* 一問一答の段階ではない印（自由質問への回答が項目名を口走らないように） */
-        setMode(true);
+        setMode(false);
         refreshStageBar();
         updateFreeBox();
-        addKun(["色はこれで決まりだクン！ 選んだ色は、そのまま作るページにも引き継がれるよ。",
-          "次はページの中身を作っていこう！ 作り方は2つあるんだ。",
-          "1つ目は「クンと一緒に作る」。クンが順番に案内するから、一緒に進めていこうね。",
-          "2つ目は「一覧で作る」。項目を一覧で見ながら、自分のペースで入力できるよ。",
-          "どっちにする？ 下から好きな方を選んでね！"]);
-        renderGuidedControl();
         if (!isNarrow()){
           document.getElementById("studio").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
         }
