@@ -15,5 +15,26 @@
       data-generated-space-root=""
       data-generated-space-slug="potohuorio-kunan-nei-huro-bao-cun-dekiruban"
     ></div>
+
+    <!-- リハーサル側の加工（試作A本体には無い）：Web（5,000円）の流れは試作B v126 を埋め込みで出す。
+         B本体のファイルには手を入れず、色だけ web5000/index.html 側から #C67C2E に上書きする。 -->
+    <button id="web5000-open" type="button" style="position:fixed;right:12px;bottom:12px;z-index:9998;min-height:52px;padding:10px 18px;border:0;border-radius:999px;background:#C67C2E;color:#fff;font-size:16px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;">Webページ作成（5,000円）をはじめる</button>
+    <div id="web5000-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#FAF8F5;">
+      <button id="web5000-close" type="button" aria-label="閉じる" style="position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;border:1px solid #E5DED3;border-radius:999px;background:#fff;color:#2E2A26;font-size:20px;cursor:pointer;">×</button>
+      <iframe id="web5000-frame" title="Webページ作成（5,000円）の流れ" style="display:block;width:100%;height:100%;border:0;"></iframe>
+    </div>
+    <script>
+      (function () {
+        var overlay = document.getElementById("web5000-overlay");
+        var frame = document.getElementById("web5000-frame");
+        document.getElementById("web5000-open").addEventListener("click", function () {
+          if (!frame.getAttribute("src")) frame.setAttribute("src", "./web5000/index.html");
+          overlay.style.display = "block";
+        });
+        document.getElementById("web5000-close").addEventListener("click", function () {
+          overlay.style.display = "none";
+        });
+      })();
+    </script>
   </body>
 </html>
