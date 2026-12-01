@@ -24,6 +24,10 @@
       <button id="web5000-close" type="button" style="position:absolute;top:8px;right:8px;z-index:2;min-height:44px;padding:8px 16px;border:1px solid #E5DED3;border-radius:999px;background:#fff;color:#2E2A26;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);">対話に戻る（閉じる）</button>
       <iframe id="web5000-frame" title="Webページ作成（5,000円）の流れ" style="display:block;width:100%;height:100%;border:0;"></iframe>
     </div>
+    <div id="appc-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#FAF8F5;">
+      <button id="appc-close" type="button" style="position:absolute;top:8px;right:8px;z-index:2;min-height:44px;padding:8px 16px;border:1px solid #E5DED3;border-radius:999px;background:#fff;color:#2E2A26;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);">対話に戻る（閉じる）</button>
+      <iframe id="appc-frame" title="専用アプリ作成（試作C）の流れ" style="display:block;width:100%;height:100%;border:0;"></iframe>
+    </div>
     <script>
       (function () {
         var overlay = document.getElementById("web5000-overlay");
@@ -36,6 +40,24 @@
           overlay.style.display = "none";
         }
         document.getElementById("web5000-close").addEventListener("click", closeWeb5000);
+        var appcOverlay = document.getElementById("appc-overlay");
+        var appcFrame = document.getElementById("appc-frame");
+        function openAppc() {
+          if (!appcFrame.getAttribute("src")) appcFrame.setAttribute("src", "./appc/index.html");
+          appcOverlay.style.display = "block";
+        }
+        function closeAppc() { appcOverlay.style.display = "none"; }
+        document.getElementById("appc-close").addEventListener("click", closeAppc);
+        function isAppEntryText(text) {
+          return text.indexOf("記録や管理に使うアプリを作りたい") === 0 ||
+            text === "専用アプリ作成";
+        }
+        function findAppEntryButton(node) {
+          if (!node || node.nodeType !== 1) return null;
+          var btn = node.closest ? node.closest("button, a, [role='button']") : null;
+          if (btn && isAppEntryText(normalizedText(btn))) return btn;
+          return null;
+        }
 
         // 試作Aはコンパイル済みバンドルなので、ルート側でAの描画を観察し、
         // 対話の選択肢ボタンを文言ベースで検出して入口にする。
@@ -100,6 +122,15 @@
         }
         document.addEventListener("click", function (ev) {
           if (overlay.style.display !== "none" && overlay.contains(ev.target)) return;
+          if (appcOverlay.style.display !== "none" && appcOverlay.contains(ev.target)) return;
+          var abtn = findAppEntryButton(ev.target);
+          if (abtn) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+            openAppc();
+            return;
+          }
           var btn = findEntryButton(ev.target);
           if (!btn && !isWebPlanStart(ev.target)) return;
           ev.preventDefault();
