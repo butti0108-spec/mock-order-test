@@ -9,19 +9,20 @@
     <link rel="icon" href="data:," />
     <title>ポートフォリオ＋クン案内フロー（保存できる版）</title>
     <style>
-      /* 入口の切り替えは「ページがめくれる」動きにする（右側の回転と同じ見せ方）。
-         オーバーレイは左端を軸に回って開き、閉じる時は回って戻る。 */
-      #web5000-overlay, #appc-overlay {
-        transform-origin: left center;
-        transform: perspective(1600px) rotateY(-92deg);
-        opacity: 0;
-        transition: transform .62s cubic-bezier(.25,.7,.25,1), opacity .62s ease;
-        will-change: transform;
-      }
-      #web5000-overlay.flip-open, #appc-overlay.flip-open {
-        transform: perspective(1600px) rotateY(0deg);
-        opacity: 1;
-      }
+      /* 入口の切り替えは、試作Bのフリップと同じ二拍の動きにする。
+         今の画面が真ん中を軸に回って退き（0.26秒）、入れ替わりに次の画面が回って入る（0.3秒）。
+         パッと切り替える・ふわっと消える形にはしない。 */
+      body.seam-persp { perspective: 1400px; }
+      .sheet-out { animation: seamOut .26s ease-in forwards; }
+      .sheet-in { animation: seamIn .3s ease-out; }
+      @keyframes seamOut { from { transform: rotateY(0deg); opacity: 1; } to { transform: rotateY(88deg); opacity: .3; } }
+      @keyframes seamIn { from { transform: rotateY(-88deg); opacity: .3; } to { transform: rotateY(0deg); opacity: 1; } }
+      /* Web／アプリは画面全体ではなく、右パネルの場所に開く窓にする。
+         上のタブと左の対話は残る。バーの形は両方で同じにする。 */
+      .win { position: fixed; z-index: 9999; background: #FAF8F5; flex-direction: column; box-shadow: -4px 0 24px rgba(0,0,0,.14); }
+      .win-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #fff; border-bottom: 1px solid #E5DED3; flex: none; }
+      .win-back { flex: none; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 999px; background: #33302B; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+      .win-pill { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; color: #fff; font-size: 13px; font-weight: 700; }
     </style>
     
   <link rel="stylesheet" crossorigin href="./assets/index-288mkwvj.css"><script src="./assets/img-data-1.js"></script><script src="./assets/img-data-2.js"></script><script src="./assets/img-data-3.js"></script><script src="./assets/img-data-4.js"></script><script src="./assets/img-data-5.js"></script><script src="./assets/img-data-6.js"></script><script src="./assets/local-actions.js"></script><script type="module" crossorigin src="./assets/index-b453xsfy.js"></script></head>
@@ -35,14 +36,17 @@
          入口画面（案内役を選ぶ画面）には何も出さない。試作Aの対話で
          「ホームページを作りたい」を選んだ時（右の表示タブ「Webページ作成」を押した時も同じ）に、
          web5000/index.html を全画面オーバーレイで開く。web5000 の中身には触らない。 -->
-    <div id="web5000-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#FAF8F5;">
-      <button id="web5000-close" type="button" style="position:absolute;top:8px;right:8px;z-index:2;min-height:44px;padding:8px 16px;border:1px solid #E5DED3;border-radius:999px;background:#fff;color:#2E2A26;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);">対話に戻る（閉じる）</button>
-      <iframe id="web5000-frame" title="Webページ作成（5,000円）の流れ" style="display:block;width:100%;height:100%;border:0;"></iframe>
+    <div id="web5000-overlay" class="win" style="display:none;">
+      <div class="win-bar">
+        <button id="web5000-close" class="win-back" type="button">← 対話に戻る</button>
+        <span class="win-pill" style="background:#C67C2E;">Webページ作成</span>
+      </div>
+      <iframe id="web5000-frame" title="Webページ作成（5,000円）の流れ" style="display:block;width:100%;flex:1;min-height:0;border:0;"></iframe>
     </div>
-    <div id="appc-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#FAF8F5;flex-direction:column;">
-      <div style="display:flex;align-items:center;gap:10px;padding:8px 16px;background:#fff;border-bottom:1px solid #C9D2E4;flex:none;">
-        <span style="display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;background:#122a5c;color:#fff;font-size:13px;font-weight:700;">専用アプリ作成</span>
-        <button id="appc-close" type="button" style="margin-left:auto;flex:none;min-height:44px;padding:8px 16px;border:1px solid #E5DED3;border-radius:999px;background:#fff;color:#2E2A26;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);">対話に戻る（閉じる）</button>
+    <div id="appc-overlay" class="win" style="display:none;">
+      <div class="win-bar">
+        <button id="appc-close" class="win-back" type="button">← 対話に戻る</button>
+        <span class="win-pill" style="background:#122a5c;">専用アプリ作成</span>
       </div>
       <iframe id="appc-frame" title="専用アプリ作成（試作C）の流れ" style="display:block;width:100%;flex:1;min-height:0;border:0;"></iframe>
     </div>
@@ -74,31 +78,98 @@
           }
           return "";
         }
-        function flipIn(el, display) {
-          el.style.display = display;
-          void el.offsetWidth;
-          el.classList.add("flip-open");
+        // 右パネルの場所（タブ行の下）を実測して、窓はそこにだけ開く。
+        var openWin = null;
+        function panelRegion() {
+          var tabs = document.querySelectorAll("button");
+          var tab = null;
+          for (var i = 0; i < tabs.length; i++) {
+            var t = normalizedText(tabs[i]);
+            if (t === "ポートフォリオ" || t === "Webページ作成" || t === "専用アプリ作成" || t === "小規模店舗予約システム") { tab = tabs[i]; break; }
+          }
+          if (!tab) return null;
+          var tabsRow = tab.parentElement;
+          var col = tabsRow && tabsRow.parentElement;
+          if (!col) return null;
+          var cr = col.getBoundingClientRect();
+          var tr = tabsRow.getBoundingClientRect();
+          var faces = null;
+          for (var j = 0; j < col.children.length; j++) {
+            if (col.children[j] !== tabsRow) { faces = col.children[j]; break; }
+          }
+          return { col: col, faces: faces, left: cr.left, top: tr.bottom, width: cr.width, height: cr.bottom - tr.bottom };
         }
-        function flipOut(el) {
-          el.classList.remove("flip-open");
-          setTimeout(function () { el.style.display = "none"; }, 640);
+        function placeWin(el, r) {
+          el.style.left = r.left + "px";
+          el.style.top = r.top + "px";
+          el.style.width = r.width + "px";
+          el.style.height = r.height + "px";
         }
+        function seamOpen(el) {
+          var r = panelRegion();
+          if (r) placeWin(el, r);
+          else { el.style.left = "0"; el.style.top = "0"; el.style.width = "100%"; el.style.height = "100%"; }
+          var faces = r && r.faces;
+          var col = r && r.col;
+          document.body.classList.add("seam-persp");
+          if (col) col.style.perspective = "1400px";
+          if (faces) faces.classList.add("sheet-out");
+          openWin = { el: el, faces: faces, col: col };
+          setTimeout(function () {
+            if (faces) faces.classList.remove("sheet-out");
+            el.style.display = "flex";
+            el.classList.add("sheet-in");
+            setTimeout(function () {
+              el.classList.remove("sheet-in");
+              document.body.classList.remove("seam-persp");
+              if (col) col.style.perspective = "";
+            }, 320);
+          }, 270);
+        }
+        function seamClose(el) {
+          var faces = openWin && openWin.el === el ? openWin.faces : null;
+          var col = openWin && openWin.el === el ? openWin.col : null;
+          document.body.classList.add("seam-persp");
+          if (col) col.style.perspective = "1400px";
+          el.classList.add("sheet-out");
+          setTimeout(function () {
+            el.classList.remove("sheet-out");
+            el.style.display = "none";
+            if (openWin && openWin.el === el) openWin = null;
+            if (faces) {
+              faces.classList.add("sheet-in");
+              setTimeout(function () {
+                faces.classList.remove("sheet-in");
+                document.body.classList.remove("seam-persp");
+                if (col) col.style.perspective = "";
+              }, 320);
+            } else {
+              document.body.classList.remove("seam-persp");
+              if (col) col.style.perspective = "";
+            }
+          }, 270);
+        }
+        window.addEventListener("resize", function () {
+          if (!openWin) return;
+          var r = panelRegion();
+          if (r) placeWin(openWin.el, r);
+        });
         function openWeb5000(query) {
           var src = "./web5000/index.html" + (query || "");
           if (frame.getAttribute("src") !== src) frame.setAttribute("src", src);
-          flipIn(overlay, "block");
+          seamOpen(overlay);
         }
         function closeWeb5000() {
-          flipOut(overlay);
+          seamClose(overlay);
         }
         document.getElementById("web5000-close").addEventListener("click", closeWeb5000);
         var appcOverlay = document.getElementById("appc-overlay");
         var appcFrame = document.getElementById("appc-frame");
         function openAppc() {
           if (!appcFrame.getAttribute("src")) appcFrame.setAttribute("src", "./appc/index.html");
-          flipIn(appcOverlay, "flex");
+          seamOpen(appcOverlay);
         }
-        function closeAppc() { flipOut(appcOverlay); }
+        function closeAppc() { seamClose(appcOverlay); }
         document.getElementById("appc-close").addEventListener("click", closeAppc);
         function isAppEntryText(text) {
           return text.indexOf("記録や管理に使うアプリを作りたい") === 0 ||
@@ -173,6 +244,29 @@
           return false;
         }
         document.addEventListener("click", function (ev) {
+          // 窓が開いている時に上のタブが押されたら、窓の扱いを先に決める。
+          if (openWin && !openWin.el.contains(ev.target)) {
+            var tbtn = ev.target.closest ? ev.target.closest("button, a, [role='button']") : null;
+            var tt = tbtn ? normalizedText(tbtn) : "";
+            var isTab = tt === "ポートフォリオ" || tt === "Webページ作成" || tt === "ウェブページ作成" || tt === "専用アプリ作成" || tt === "小規模店舗予約システム";
+            if (isTab) {
+              var cur = openWin.el;
+              var wantWeb = tt === "Webページ作成" || tt === "ウェブページ作成";
+              if ((wantWeb && cur === overlay) || (tt === "専用アプリ作成" && cur === appcOverlay)) return;
+              if (wantWeb || tt === "専用アプリ作成") {
+                ev.preventDefault();
+                ev.stopPropagation();
+                if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+                seamClose(cur);
+                if (wantWeb) setTimeout(function () { openWeb5000(""); }, 620);
+                else setTimeout(openAppc, 620);
+                return;
+              }
+              // ポートフォリオ／予約のタブは、窓を閉じるだけにしてA側の切り替えはそのまま通す。
+              seamClose(cur);
+              return;
+            }
+          }
           if (overlay.style.display !== "none" && overlay.contains(ev.target)) return;
           if (appcOverlay.style.display !== "none" && appcOverlay.contains(ev.target)) return;
           var abtn = findAppEntryButton(ev.target);

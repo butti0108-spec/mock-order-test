@@ -42,6 +42,9 @@
       // そちらの「対話に戻る（閉じる）」が同じ役割を持つので二重に出さない。
       if (window.parent !== window && window.parent.document.getElementById("web5000-overlay")) {
         embedded = true;
+        // 窓側に同じ形のバー（戻るボタン＋話題ピル）があるので、帯ごと隠して二重にしない。
+        var hdr = document.querySelector("header");
+        if (hdr) hdr.style.display = "none";
         btn.style.display = "none";
       }
     } catch (e) {}
