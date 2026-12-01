@@ -2089,6 +2089,7 @@
          色を決める段階で金額の話に戻ると、考えることが混ざってしまうため。
          料金から入った時（PRESET）は決まっているので聞かない。 */
       var planGateDone = !!PRESET;
+      var hearingDone = false;   /* 文章・画像の聞き取りが終わったかどうか（流れの順番の組み替え用） */
       var planGateShown = false;
       function renderPlanGate(){
         if (!planGateShown){
@@ -2116,7 +2117,7 @@
             addKun([p.price + "の「" + p.name + "」でいくね、ワンッ！",
               "このプランで、見本を選んでいこう。"]);
             if (stage === "select"){ showSelStep(1); renderSelControl(); }
-            else renderControl();
+            else toSelect();   /* プランの次は見本選び（本人の全体形：プラン→見本→色→入力） */
           });
         });
         updateFreeBox();
@@ -3281,10 +3282,16 @@
         } else if (stepIdx === STEPS.length + 2){
           stepPhase = "ask";
           var curPlanMsg = PLANS[state.plan] || PLANS.p5000;
-          addKun(["内容は全部入ったね！",
-            "プランは<strong>" + curPlanMsg.price + "（" + esc(curPlanMsg.name) + "）</strong>で進めるよ。変えたい時は、下から選び直して大丈夫だよ。",
-            "あとから変える時も、総額との差額だけだよ。",
-            "プランを決めると、右の画面が<strong>内容の確認</strong>に変わって、決まった内容と金額が大きく出るよ。"]);
+          if (!hearingDone){
+            addKun(["内容は全部入ったね！",
+              "プランは<strong>" + curPlanMsg.price + "（" + esc(curPlanMsg.name) + "）</strong>で進めているよ。",
+              "次は、入れた内容を<strong>一覧</strong>で見ながら仕上げていくよ。左の画面が一覧入力に変わるよ。"]);
+          } else {
+            addKun(["内容は全部入ったね！",
+              "プランは<strong>" + curPlanMsg.price + "（" + esc(curPlanMsg.name) + "）</strong>で進めるよ。変えたい時は、下から選び直して大丈夫だよ。",
+              "あとから変える時も、総額との差額だけだよ。",
+              "プランを決めると、右の画面が<strong>内容の確認</strong>に変わって、決まった内容と金額が大きく出るよ。"]);
+          }
           renderControl();
         } else {
           addKun(["ワンッ、全部できたよ！",
@@ -3664,12 +3671,13 @@
         } else if (stepIdx === STEPS.length + 2){
           if (PRESET && !presetPlanDone){
             presetPlanDone = true;
+            if (!hearingDone){ hearingDone = true; flipTo(document.getElementById("faceCreate")); startCreation(); return; }
             var pp = PLANS[state.plan] || PLANS.p5000;
             addDone("選んだプラン", pp.price + "〜 " + pp.name + ((PRESET.support && state.plan === "p50000") ? "＋サポート" : ""));
             toSummary();
             return;
           }
-          if (planGateDone){ toSummary(); return; }
+          if (planGateDone){ if (!hearingDone){ hearingDone = true; flipTo(document.getElementById("faceCreate")); startCreation(); return; } toSummary(); return; }
           var html = '<p class="ct-label">プランを選んでください（タップで進みます）</p>';
           Object.keys(PLANS).forEach(function(k){
             var p = PLANS[k];
@@ -3747,6 +3755,8 @@
         if (dialogStarted) return;
         dialogStarted = true;
         addKunText(GREETING);
+        if (!planGateDone){ renderControl(); return; }   /* まずプランを聞く（質問はまだ始めない） */
+        if (PRESET){ toSelect(); return; }   /* プランが決まって入ってきた人は、見本選びから */
         activateStep();
       }
       function resetAll(){
@@ -3765,6 +3775,7 @@
         finalOfferDone = false;
         state = { genre:(typeof selTpl !== "undefined" && selTpl) ? selTpl.genreLabel : "", name:"", catch:"", intro:"", hours:"", address:"", phone:"", notice:"", menu:[], plan:"", options:[], selfEditOff:false, hidden:{}, hero:null, photos:{ enabled:false, position:"top", count:2, items:null } };
         summaryShown = false;
+        hearingDone = false;
         justUpgraded50 = false;
         guided = freshGuided();
         if (stage === "summary" || stage === "schedule" || stage === "payment" || stage === "form"){
@@ -4506,7 +4517,23 @@
           return;
         }
         colorReturn = null;
+        if (!hearingDone){ startHearing(); return; }
         startCreation();
+      }
+
+      /* 色が決まったあとの、文章と画像の聞き取り（本人の全体形：見本→色→入力）。
+         聞き取りの仕組み（STEPS）そのものは変えず、始める場所だけをここへ移した */
+      function startHearing(){
+        stage = "ready";
+        if (!modeIsDialog) setMode(true);
+        flipTo(document.getElementById("faceReady"));
+        stepIdx = 0; stepPhase = "ask"; activated = {};
+        checkList = []; checkPos = 0; returnToCheck = false; photoSkipChosen = false; helpOpen = "";
+        addKun(["見本と色が決まったね、ワンッ！",
+          "次は、<strong>文章と画像</strong>を決めていくよ。クンが1つずつ聞くから、その通りに入れていってね。",
+          "右の見本に、その場で反映されていくよ。"]);
+        activateStep();
+        updateMobileBtn();
       }
       /* 色を選び直す：右の画面を見本の全体表示（色の選択肢）に戻す。決めた内容・金額はそのまま残る */
       function backToColorChoices(from){
