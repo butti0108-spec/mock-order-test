@@ -118,7 +118,24 @@
         function seamBgFor(el) {
           return (typeof appcOverlay !== "undefined" && el === appcOverlay) ? "#EDF0F4" : "#FAF8F5";
         }
+        var kunLayerHidden = null;
+        function hideKunLayer() {
+          var layer = document.querySelector("div.fixed.z-40");
+          if (layer && layer.style.visibility !== "hidden") {
+            kunLayerHidden = layer;
+            layer.style.visibility = "hidden";
+            layer.style.pointerEvents = "none";
+          }
+        }
+        function restoreKunLayer() {
+          if (kunLayerHidden) {
+            kunLayerHidden.style.visibility = "";
+            kunLayerHidden.style.pointerEvents = "";
+            kunLayerHidden = null;
+          }
+        }
         function seamOpen(el) {
+          hideKunLayer();
           var seamBg = seamBgFor(el);
           var r = panelRegion();
           if (r) placeWin(el, r);
@@ -164,6 +181,7 @@
               el.classList.remove("sheet-out-r");
               el.style.visibility = "hidden";
               el.style.pointerEvents = "none";
+              restoreKunLayer();
               if (openWin && openWin.el === el) openWin = null;
               if (faces) faces.classList.remove("sheet-in-r");
               document.body.classList.remove("seam-persp");

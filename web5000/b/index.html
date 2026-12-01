@@ -3930,7 +3930,7 @@
           "クンとの対話は、そのまま続くから安心してね。"]);
         control.innerHTML = '<p class="ct-label">対話の続き</p>' +
           '<button type="button" class="ct-next" id="ctGoCreate" style="width:100%;">作りはじめる →</button>';
-        document.getElementById("ctGoCreate").addEventListener("click", toSelect);
+        document.getElementById("ctGoCreate").addEventListener("click", goCreateFromHistory);
         updateFreeBox();
         scrollLog();
       }
@@ -4530,7 +4530,10 @@
       function startHearing(){
         stage = "ready";
         if (!modeIsDialog) setMode(true);
-        flipTo(document.getElementById("faceReady"));
+        if (selTpl) applyTemplate(selTpl);
+        document.getElementById("selectView").hidden = true;
+        document.getElementById("previewView").hidden = false;
+        flipTo(document.getElementById("faceCreate"));
         stepIdx = 0; stepPhase = "ask"; activated = {};
         checkList = []; checkPos = 0; returnToCheck = false; photoSkipChosen = false; helpOpen = "";
         addKun(["見本と色が決まったね、ワンッ！",
@@ -4940,6 +4943,20 @@
       }
       function flipFaces(){
         flipTo(document.getElementById("faceCreate"));
+      }
+      /* 履歴（事前対話）から「作りはじめる」を押した時は、履歴の中で
+         5,000円で決めた扱いを引き継ぐ。プランを聞き直さず、予告どおり見本選びへ進む */
+      function goCreateFromHistory(){
+        if (!planGateDone && !PRESET && !state.plan){
+          state.plan = "p5000";
+          planGateDone = true;
+          var p = PLANS[state.plan];
+          var row = document.querySelector("#readyPlanRow dd");
+          if (row) row.textContent = p.price + "（税込）・" + p.name;
+          var ex = document.getElementById("readyPlanExplain");
+          if (ex) ex.hidden = true;
+        }
+        toSelect();
       }
       function toSelect(){
         if (stage !== "ready") return;
@@ -5589,7 +5606,6 @@
       });
       document.getElementById("payDoBtn").addEventListener("click", function(){
         document.getElementById("payFormArea").hidden = true;
-        document.getElementById("payDoneArea").hidden = false;
         document.getElementById("doneScreen").hidden = false;
         refreshStageBar();
         addKun("お支払いが完了したよ（試作の表示）。ありがとう、うれしいクン！ ここから、制作と公開のご案内につながるよ。");
@@ -5630,7 +5646,7 @@
           flipTo(document.getElementById("faceReady"));
           control.innerHTML = '<p class="ct-label">対話の続き</p>' +
             '<button type="button" class="ct-next" id="ctGoCreate2" style="width:100%;">作りはじめる →</button>';
-          document.getElementById("ctGoCreate2").addEventListener("click", toSelect);
+          document.getElementById("ctGoCreate2").addEventListener("click", goCreateFromHistory);
           updateMobileBtn();
         } else {
           backToSummary();
@@ -7166,7 +7182,7 @@
         if (s.stage === "ready"){
           control.innerHTML = '<p class="ct-label">対話の続き</p>' +
             '<button type="button" class="ct-next" id="ctGoCreate" style="width:100%;">作りはじめる →</button>';
-          document.getElementById("ctGoCreate").addEventListener("click", toSelect);
+          document.getElementById("ctGoCreate").addEventListener("click", goCreateFromHistory);
         } else if (s.stage === "select"){
           if (!document.getElementById("selFull").hidden){
             if (viewTpl || selTpl) buildFullView(viewTpl || selTpl);
