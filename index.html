@@ -210,7 +210,9 @@
           var col = r && r.col;
           var row = r && r.row;
           w.el._ackGuide = null;
-          openW = { w: w, faces: faces, col: col, row: row };
+          var off = 0;
+          if (col && row) { try { off = Math.max(0, Math.round(col.getBoundingClientRect().left - row.getBoundingClientRect().left)); } catch (e) {} }
+          openW = { w: w, faces: faces, col: col, row: row, off: off };
           setHeaderNav(true);
           document.documentElement.classList.add("win-open");
           startGuideSync(w);
@@ -219,29 +221,37 @@
           if (faces) faces.style.background = w.bg;
           /* 拍1：既存画面が真ん中を軸に回って退く。回転は WAAPI で回す
              （既存画面は殻の要素で、切り替えのたびに class が書き換わり CSS アニメーションが消えるため） */
-          /* 白対策：拍1の間、窓を切り抜いた状態で先に表示し、iframe を描画させておく */
-          w.el.style.visibility = "visible";
-          w.el.style.clipPath = "inset(0 0 0 100%)";
-          w.el.style.transform = "rotateY(-88deg)";
+          /* 窓の箱は回さない。拍1は既存画面（右の領域）が回って退くだけ */
           var outAnim = flipAnim(faces, 0, 88, 260, "ease-in");
           w._outAnim = outAnim;
           afterAnim(outAnim, 320, function () {
             if (id !== transId) return;
             if (faces) faces.style.visibility = "hidden";
-            /* 拍2：窓が逆側から回って入る（切り抜きと下準備の回転を外してから） */
+            /* 拍2：左の対話の枠は残したまま、右側だけが回って入る。
+               箱は回さず、iframe を右の領域だけに切り抜いて、その領域の真ん中を軸に回す。
+               左の領域は箱の地の色が枠として残る */
             w.el.style.clipPath = "";
             w.el.style.transform = "";
             w.el.style.visibility = "visible";
             w.el.style.opacity = "1";
             w.el.style.pointerEvents = "auto";
-            w.el.classList.add("sheet-in");
+            var fr = w.frame;
+            var off2 = openW ? openW.off : 0;
+            w.el.style.perspective = "1400px";
+            fr.style.clipPath = "inset(0 0 0 " + off2 + "px)";
+            fr.style.transformOrigin = (off2 + Math.max(0, (w.el.clientWidth - off2) / 2)) + "px 50%";
+            var inA = flipAnim(fr, -88, 0, 300, "ease-out");
             postGuide(w);
-            setTimeout(function () {
+            afterAnim(inA, 360, function () {
               if (id !== transId) return;
-              w.el.classList.remove("sheet-in");
+              if (inA) { try { inA.cancel(); } catch (e) {} }
+              fr.style.clipPath = "";
+              fr.style.transform = "";
+              fr.style.transformOrigin = "";
+              w.el.style.perspective = "";
               if (faces) faces.style.background = "";
               setSeamBg(w, col, false, row);
-            }, 340);
+            });
           });
         }
         function closeWindow(w, next) {
@@ -254,11 +264,20 @@
           if (faces) faces.style.background = w.bg;
           /* 白対策：拍1の間、既存画面を窓の裏で先に描画させておく */
           if (faces) { faces.style.visibility = "visible"; faces.style.clipPath = "inset(0 0 0 100%)"; }
-          /* 拍1：窓が逆向きに回って退く */
-          w.el.classList.add("sheet-out-r");
-          setTimeout(function () {
+          /* 拍1：左の対話の枠は残したまま、右側だけが逆向きに回って退く */
+          var fr2 = w.frame;
+          var off3 = openW.off || 0;
+          w.el.style.perspective = "1400px";
+          fr2.style.clipPath = "inset(0 0 0 " + off3 + "px)";
+          fr2.style.transformOrigin = (off3 + Math.max(0, (w.el.clientWidth - off3) / 2)) + "px 50%";
+          var outA = flipAnim(fr2, 0, 88, 260, "ease-in");
+          afterAnim(outA, 320, function () {
             if (id !== transId) return;
-            w.el.classList.remove("sheet-out-r");
+            if (outA) { try { outA.cancel(); } catch (e) {} }
+            fr2.style.clipPath = "";
+            fr2.style.transform = "";
+            fr2.style.transformOrigin = "";
+            w.el.style.perspective = "";
             w.el.style.opacity = "0";
             w.el.style.pointerEvents = "none";
             /* 拍2：既存画面が逆向きに回って戻る */
