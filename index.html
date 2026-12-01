@@ -28,6 +28,8 @@
       html.win-open [class*="pane-flipping"] { animation: none !important; }
       /* 窓の見た目。バー（戻るボタン＋話題ピル）は両方の窓で同じ形にし、色だけ話題色にする。 */
       .win { position: fixed; z-index: 9999; background: #FAF8F5; flex-direction: column; box-shadow: -4px 0 24px rgba(0,0,0,.14); }
+      .win iframe { background: #FAF8F5; }
+      .win.win-app iframe { background: #EDF0F4; }
       .win-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #fff; border-bottom: 1px solid #E5DED3; flex: none; }
       .win-back { flex: none; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 999px; background: #33302B; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
       .win-app { background: #EDF0F4; }
@@ -203,12 +205,18 @@
           if (faces) faces.style.background = w.bg;
           /* 拍1：既存画面が真ん中を軸に回って退く。回転は WAAPI で回す
              （既存画面は殻の要素で、切り替えのたびに class が書き換わり CSS アニメーションが消えるため） */
+          /* 白対策：拍1の間、窓を切り抜いた状態で先に表示し、iframe を描画させておく */
+          w.el.style.visibility = "visible";
+          w.el.style.clipPath = "inset(0 0 0 100%)";
+          w.el.style.transform = "rotateY(-88deg)";
           var outAnim = flipAnim(faces, 0, 88, 260, "ease-in");
           w._outAnim = outAnim;
           afterAnim(outAnim, 320, function () {
             if (id !== transId) return;
             if (faces) faces.style.visibility = "hidden";
-            /* 拍2：窓が逆側から回って入る */
+            /* 拍2：窓が逆側から回って入る（切り抜きと下準備の回転を外してから） */
+            w.el.style.clipPath = "";
+            w.el.style.transform = "";
             w.el.style.visibility = "visible";
             w.el.style.pointerEvents = "auto";
             w.el.classList.add("sheet-in");
@@ -229,6 +237,8 @@
           var row = openW.row;
           setSeamBg(w, col, true, row);
           if (faces) faces.style.background = w.bg;
+          /* 白対策：拍1の間、既存画面を窓の裏で先に描画させておく */
+          if (faces) { faces.style.visibility = "visible"; faces.style.clipPath = "inset(0 0 0 100%)"; }
           /* 拍1：窓が逆向きに回って退く */
           w.el.classList.add("sheet-out-r");
           setTimeout(function () {
@@ -238,7 +248,7 @@
             w.el.style.pointerEvents = "none";
             /* 拍2：既存画面が逆向きに回って戻る */
             if (w._outAnim) { try { w._outAnim.cancel(); } catch (e) {} w._outAnim = null; }
-            if (faces) faces.style.visibility = "visible";
+            if (faces) { faces.style.visibility = "visible"; faces.style.clipPath = ""; }
             var inAnim = flipAnim(faces, 88, 0, 300, "ease-out");
             afterAnim(inAnim, 360, function () {
               if (id !== transId) return;
