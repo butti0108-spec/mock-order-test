@@ -1631,7 +1631,7 @@ header.site-head { display: none !important; }
         <div class="center-dot" id="centerDot"></div>
 
         <div class="mobile-open">
-          <button type="button" class="btn btn-orange btn-block" id="mobileOpenBtn">クンとの対話を開く</button>
+          <button type="button" class="btn btn-orange btn-block" id="mobileOpenBtn"><span class="gname">クン</span>との対話を開く</button>
         </div>
 
         <div class="studio">
@@ -1777,7 +1777,7 @@ header.site-head { display: none !important; }
               <div id="faceReady">
                 <div class="face-head">
                   <span class="fh-title">作る内容は、決まっています</span>
-                  <span class="fh-note">左のクンとの対話で決めた内容です。</span>
+                  <span class="fh-note">左の<span class="gname">クン</span>との対話で決めた内容です。</span>
                 </div>
                 <div class="ready-card">
                   <dl class="ready-list">
@@ -1785,7 +1785,7 @@ header.site-head { display: none !important; }
                     <div><dt>進め方</dt><dd>見本を1つ選んで、文章や写真などの内容を差し込む形です</dd></div>
                     <div id="readyPlanRow"><dt>プラン</dt><dd>まずは5,000円でお試し（税込）・公開作業のみ</dd></div>
                   </dl>
-                  <p class="ready-note">左の対話で「作りはじめる」を押すと、この画面が見本選びに変わります。クンとの対話は、そのまま続いています。</p>
+                  <p class="ready-note">左の対話で「作りはじめる」を押すと、この画面が見本選びに変わります。<span class="gname">クン</span>との対話は、そのまま続いています。</p>
                 </div>
                 <div class="ready-card" id="readyPlanExplain" hidden>
                   <p class="ready-note" style="margin-top:0;">このページで作るのは、見本を1つ選んで、文章や写真を差し込む形のお店のホームページです。作る見本は、どちらのプランでも同じです。違うのは、あとから直す時の形だけです。</p>
@@ -2805,6 +2805,8 @@ header.site-head { display: none !important; }
         var g = forGuide || guide;
         if (g !== "shiro") return html;
         var s = String(html);
+        s = s.replace(/、ワンッ/g, "");
+        s = s.split("ワンッ").join("");
         s = s.split("クン").join("シロ");
         s = s.split("ぼく").join("私");
         s = s.replace(/！/g, "。");
@@ -2840,6 +2842,14 @@ header.site-head { display: none !important; }
         s = s.split("左の対話").join("下の対話");
         return s;
       }
+      var prologueLive = false;
+      var prologueGuide = null;
+      document.addEventListener("click", function(e){
+        if (!prologueLive) return;
+        var t = e.target;
+        if (t && t.closest && t.closest(".gs-btn")) return;
+        prologueLive = false;
+      }, true);
       function setGuide(g){
         if (!GUIDE[g]) return;
         guide = g;
@@ -2860,6 +2870,13 @@ header.site-head { display: none !important; }
         /* クンの一言（雑談モード）のスイッチは、案内役がシロの間は出さない */
         if (typeof syncChattySwitch === "function") syncChattySwitch();
         updateMobileBtn();
+        /* 序盤の作り物の対話がまだ手つかずなら、選ばれた案内役で序盤ごと描き直す
+           （序盤は読み込み時に既定の案内役で描かれるため、窓から届いた選択に合わせ直す） */
+        if (prologueLive && prologueGuide && g !== prologueGuide){
+          log.innerHTML = "";
+          control.innerHTML = "";
+          initHistory();
+        }
       }
       document.querySelectorAll(".gs-btn").forEach(function(b){
         b.addEventListener("click", function(){ setGuide(b.getAttribute("data-guide")); });
@@ -3941,6 +3958,8 @@ header.site-head { display: none !important; }
         document.getElementById("ctGoCreate").addEventListener("click", goCreateFromHistory);
         updateFreeBox();
         scrollLog();
+        prologueLive = true;
+        prologueGuide = guide;
       }
 
       /* ----- 見本プール ----- */
@@ -5241,7 +5260,7 @@ header.site-head { display: none !important; }
           ? '上の「お支払いの内容」を合わせた金額です。付けた項目を「取り消す」と、その金額がその場で引かれます。左の<span class="gname">クン</span>との対話で変えた時も、この合計にその場で反映されます。'
           : '上の「お支払いの内容」を合わせた金額です。左の<span class="gname">クン</span>との対話で変えた時も、この合計にその場で反映されます。';
         var pcs = document.getElementById("payCancelSpan");
-        if (pcs) pcs.textContent = hasCancelable ? "進む前に、上の項目はいつでも取り消せます。" : "進む前に、左のクンとの対話で内容を見直すこともできます。";
+        if (pcs) pcs.textContent = hasCancelable ? "進む前に、上の項目はいつでも取り消せます。" : "進む前に、左の" + GUIDE[guide].name + "との対話で内容を見直すこともできます。";
         var pb = document.getElementById("payBack");
         if (pb) pb.textContent = hasCancelable ? "← 内容の確認に戻る（取り消しもできます）" : "← 内容の確認に戻る";
       }

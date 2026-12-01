@@ -1799,12 +1799,12 @@ p.kun-lead{color:#122a5c}
     if (face) guideFace = face;
     /* 差し替えは本文だけでなく、バナー（Q＆クンの見出し・顔）を含む全体を対象にする */
     swapNameIn(document.body, from, name);
-    var head = document.querySelector(".kun-head img.face");
-    if (head) {
-      if (!kunFace) kunFace = head.src;
-      if (name === "シロ" && guideFace) head.src = guideFace;
-      else if (name === "クン" && kunFace) head.src = kunFace;
-    }
+    /* 顔の差し替えは、バナーの顔だけでなく話題バーの顔（img.face 全部）を対象にする */
+    document.querySelectorAll("img.face").forEach(function(img){
+      if (!kunFace) kunFace = img.src;
+      if (name === "シロ" && guideFace) img.src = guideFace;
+      else if (name === "クン" && kunFace) img.src = kunFace;
+    });
     document.querySelectorAll(".inline-answer .msg-kun").forEach(function(row){ applyGuideToRow(row); });
     try { parent.postMessage({ type: "kobo-guide-ack", guide: name === "シロ" ? "shiro" : "kun" }, "*"); } catch (e) {}
   }
