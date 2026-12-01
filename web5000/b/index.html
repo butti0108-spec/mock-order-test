@@ -3679,7 +3679,7 @@ header.site-head { display: none !important; }
           '<div class="ct-stack">' +
           '<button type="button" class="btn btn-line" id="ctHeroPick2">画像を変更する</button>' +
           (hc.custom ? '<button type="button" class="btn btn-line" id="ctHeroReset2">見本の画像に戻す</button>' : '') +
-          '<button type="button" class="btn btn-line btn-block" id="ctHeroBack">やめる（内容の確認に戻る）</button>' +
+          '<button type="button" class="btn btn-line btn-block" id="ctHeroBack" data-noundo>やめる（内容の確認に戻る）</button>' +
           '</div>';
         document.getElementById("ctHeroPick2").addEventListener("click", function(){ openHeroPicker("wish"); });
         var rb = document.getElementById("ctHeroReset2");
@@ -5327,7 +5327,7 @@ header.site-head { display: none !important; }
         setPlayBar(true);
         control.innerHTML = '<p class="ct-label">' + GUIDE[guide].name + 'からの確認</p>' +
           '<div class="ct-stack">' +
-          '<button type="button" class="ct-next" id="ccChange">変えたいところがある</button>' +
+          '<button type="button" class="ct-next" id="ccChange" data-noundo>変えたいところがある</button>' +
           '<button type="button" class="btn btn-ink-line" id="ccOk">変えたいところはない</button>' +
           '</div>' + undo50Html();
         bindUndo50(control);
@@ -5346,7 +5346,7 @@ header.site-head { display: none !important; }
       function renderConsultGuide(){
         closeChangeMenu();
         control.innerHTML = '<p class="ct-label">' + GUIDE[guide].name + 'からの案内</p>' +
-          '<div class="ct-stack"><button type="button" class="btn btn-line" id="cgChange">やっぱり変えたいところがある</button></div>';
+          '<div class="ct-stack"><button type="button" class="btn btn-line" id="cgChange" data-noundo>やっぱり変えたいところがある</button></div>';
         document.getElementById("cgChange").addEventListener("click", renderChangeMenu);
       }
       /* 変更メニューは対話ログの中ではなく、専用ドックに出す。ログの中だと
@@ -5362,14 +5362,14 @@ header.site-head { display: none !important; }
         body.innerHTML = '<p class="ct-label">どこを変えますか</p>' +
           '<p class="menu-lead">プラン・オプション・入れた内容は、全部ここで変えられます。</p>' +
           '<div class="chg-grid">' +
-          '<button type="button" class="btn btn-line" data-chg="plan">プランを変える</button>' +
-          '<button type="button" class="btn btn-line" data-chg="options"><span class="chg-name">ご希望を変える</span><span class="chg-note">足す・減らす</span></button>' +
-          '<button type="button" class="btn btn-line" data-chg="wish">希望・入れた内容を変える</button>' +
-          '<button type="button" class="btn btn-line" data-chg="hero">キャッチ画像を変える</button>' +
-          '<button type="button" class="btn btn-line" data-chg="template">見本を変える</button>' +
-          '<button type="button" class="btn btn-line" data-chg="color">色を変える（無料）</button>' +
+          '<button type="button" class="btn btn-line" data-chg="plan" data-noundo>プランを変える</button>' +
+          '<button type="button" class="btn btn-line" data-chg="options" data-noundo><span class="chg-name">ご希望を変える</span><span class="chg-note">足す・減らす</span></button>' +
+          '<button type="button" class="btn btn-line" data-chg="wish" data-noundo>希望・入れた内容を変える</button>' +
+          '<button type="button" class="btn btn-line" data-chg="hero" data-noundo>キャッチ画像を変える</button>' +
+          '<button type="button" class="btn btn-line" data-chg="template" data-noundo>見本を変える</button>' +
+          '<button type="button" class="btn btn-line" data-chg="color" data-noundo>色を変える（無料）</button>' +
           '</div>' +
-          '<button type="button" class="btn btn-orange btn-block chg-back" data-chg="back">変えるところはない（内容の確認に戻る）</button>';
+          '<button type="button" class="btn btn-orange btn-block chg-back" data-chg="back" data-noundo>変えるところはない（内容の確認に戻る）</button>';
         body.scrollTop = 0;
         body.querySelectorAll("[data-chg]").forEach(function(b){
           b.addEventListener("click", function(){
@@ -5398,7 +5398,7 @@ header.site-head { display: none !important; }
             '<span class="pc-name">' + p.name + (k === planKey() ? "（いまのプラン）" : "") + '</span>' +
             '<span class="pc-note">' + p.note + '</span></button>';
         });
-        html += '<button type="button" class="btn btn-line btn-block" id="pcCancel">プランは変えない（内容の確認に戻る）</button>';
+        html += '<button type="button" class="btn btn-line btn-block" id="pcCancel" data-noundo>プランは変えない（内容の確認に戻る）</button>';
         control.innerHTML = html;
         control.querySelectorAll(".plan-choice").forEach(function(btn){
           btn.addEventListener("click", function(){
@@ -5440,7 +5440,7 @@ header.site-head { display: none !important; }
         });
         html += '</div>';
         html += '<p class="opt-total">お支払いは<strong>5,000円（税込）のみ</strong>です。ご希望は、受付のあと工房からご連絡します</p>' +
-          '<button type="button" class="ct-next" id="optDone" style="width:100%;">ご希望はこれでOK</button>';
+          '<button type="button" class="ct-next" id="optDone" style="width:100%;" data-noundo>ご希望はこれでOK</button>';
         control.innerHTML = html;
         control.querySelectorAll("[data-opt]").forEach(function(btn){
           btn.addEventListener("click", function(){
@@ -5464,7 +5464,7 @@ header.site-head { display: none !important; }
         STEPS.forEach(function(s, i){
           html += '<button type="button" class="btn btn-line" data-wish="' + i + '">' + s.label + 'を変える</button>';
         });
-        html += '<button type="button" class="btn btn-line" data-wish="-1">やめる（内容の確認に戻る）</button></div>';
+        html += '<button type="button" class="btn btn-line" data-wish="-1" data-noundo>やめる（内容の確認に戻る）</button></div>';
         control.innerHTML = html;
         control.querySelectorAll("[data-wish]").forEach(function(b){
           b.addEventListener("click", function(){
@@ -5482,7 +5482,7 @@ header.site-head { display: none !important; }
             '<div id="ctMenuRows"></div>' +
             '<button type="button" class="ct-add" id="ctMenuAdd">＋ 項目を追加</button>' +
             '<div class="ct-actions"><button type="button" class="ct-next" id="ctWishSave">これで変える</button></div>' +
-            '<button type="button" class="btn btn-line btn-block" id="ctWishCancel" style="margin-top:8px;">やめる（内容の確認に戻る）</button>';
+            '<button type="button" class="btn btn-line btn-block" id="ctWishCancel" style="margin-top:8px;" data-noundo>やめる（内容の確認に戻る）</button>';
           renderDialogMenu();
           document.getElementById("ctMenuAdd").addEventListener("click", function(){
             state.menu.push({ n:"", p:"" }); renderDialogMenu();
@@ -5503,7 +5503,7 @@ header.site-head { display: none !important; }
             : '<input type="' + step.type + '" id="ctInput" placeholder="' + esc(sampleTextFor(step.key) || step.proposal || step.ph || "") + '" value="' + esc(state[step.key]) + '" />';
           control.innerHTML = '<p class="ct-label">いま直すところ：' + step.label + '</p>' + inputHtml +
             '<div class="ct-actions"><button type="button" class="ct-next" id="ctWishSave">これで変える</button></div>' +
-            '<button type="button" class="btn btn-line btn-block" id="ctWishCancel" style="margin-top:8px;">やめる（内容の確認に戻る）</button>';
+            '<button type="button" class="btn btn-line btn-block" id="ctWishCancel" style="margin-top:8px;" data-noundo>やめる（内容の確認に戻る）</button>';
           var inp = document.getElementById("ctInput");
           inp.addEventListener("input", function(){ state[step.key] = inp.value; });
           document.getElementById("ctWishSave").addEventListener("click", function(){
@@ -7139,7 +7139,7 @@ header.site-head { display: none !important; }
       document.addEventListener("click", function(e){
         var btn = e.target && e.target.closest ? e.target.closest("button") : null;
         if (!btn || btn.disabled) return;
-        if (btn.hasAttribute("data-undo-btn") || btn.hasAttribute("data-undo50")) return;
+        if (btn.hasAttribute("data-undo-btn") || btn.hasAttribute("data-undo50") || btn.hasAttribute("data-noundo")) return;
         if (btn.classList.contains("fav-star")) return;
         if (btn.closest && btn.closest("#favScreen")) return;
         var id = btn.id;
