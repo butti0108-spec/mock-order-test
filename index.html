@@ -82,10 +82,26 @@
 
         // 対話の中の「ホームページを作りたい」／右タブ「Webページ作成」のクリックを入口にする。
         // A側の状態は進めずにオーバーレイを開くので、閉じれば元の対話画面にそのまま戻れる。
+        // 料金の詳細（ホームページ）にある「このプランで進める」も、Webの入口にする。
+        // A側のWeb作成フローには進めず、web5000（試作B）を開く（内部で競合させない）。
+        function isWebPlanStart(node) {
+          var btn = node && node.closest ? node.closest("button, a, [role='button']") : null;
+          if (!btn || normalizedText(btn) !== "このプランで進める") return false;
+          if (btn.closest && btn.closest('[id^="price-web-"]')) return true;
+          if (btn.closest && (btn.closest('[id^="price-app-"]') || btn.closest('[id^="price-reservation"]'))) return false;
+          var el = btn, depth = 0;
+          while (el && depth < 12) {
+            var t = normalizedText(el);
+            if (t.indexOf("アプリの料金") >= 0 || t.indexOf("予約システムの料金") >= 0) return false;
+            if (t.indexOf("ホームページの料金") >= 0 && t.length < 6000) return true;
+            el = el.parentElement; depth++;
+          }
+          return false;
+        }
         document.addEventListener("click", function (ev) {
           if (overlay.style.display !== "none" && overlay.contains(ev.target)) return;
           var btn = findEntryButton(ev.target);
-          if (!btn) return;
+          if (!btn && !isWebPlanStart(ev.target)) return;
           ev.preventDefault();
           ev.stopPropagation();
           if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();

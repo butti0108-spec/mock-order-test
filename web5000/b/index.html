@@ -1634,7 +1634,7 @@
                 <button type="button" role="tab" id="tabDialog" aria-selected="true"><span class="gname">クン</span>と一緒に</button>
                 <button type="button" role="tab" id="tabForm" aria-selected="false">一覧で入力</button>
               </div>
-              <button type="button" class="fav-open" id="favOpen" aria-label="お気に入りを開く"><span class="fav-open-star" aria-hidden="true">★</span><span class="fav-open-label">お気に入り</span><span class="fav-count" id="favCount">0</span></button>
+              <button type="button" class="fav-open" id="favOpen" hidden style="display:none" aria-label="お気に入りを開く"><span class="fav-open-star" aria-hidden="true">★</span><span class="fav-open-label">お気に入り</span><span class="fav-count" id="favCount">0</span></button>
               <button type="button" class="chatty-switch" id="chattySwitch" role="switch" aria-checked="false" aria-label="クンの一言（雑談モード）を切り替える"><span class="chatty-label">クンの一言</span><span class="chatty-track" aria-hidden="true"><span class="chatty-knob"></span></span></button>
               <button type="button" class="panel-close" id="panelClose" aria-label="入力パネルを閉じる">✕</button>
               <span class="chatty-desc" id="chattyDesc">「クンの一言」をオンにすると、回答の後にクンの短い雑談が付きます</span>
@@ -6634,7 +6634,7 @@
          一覧は重ねて開く画面で、閉じれば元の流れにそのまま戻る。 */
       var favorites = [];   /* { id, q, a, gname, el } 星を付けた順 */
       var favSeq = 0;
-      function attachFavStar(msgEl){
+      function attachFavStar(msgEl){ return; /* お気に入り（星）は廃止（2026-12-01 本人指示：ページによってあったりなかったりするため） */
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "fav-star";
