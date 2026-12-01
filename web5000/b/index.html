@@ -4439,7 +4439,12 @@
           return;
         }
         colorReturn = null;
-        startCreation();
+        /* 接続（リハーサル側コピー）：作成は注文HTML側で行う。選んだ見本に対応する注文ページへ移る */
+        var orderMap = { clinic: "order-13", flower: "order-06", soba: "order-26", sushi: "order-25" };
+        var oid = orderMap[selTpl && selTpl.id] || "order-01";
+        addKun(["見本が決まったね！ ここからは、自分のホームページにしていく時間だよ。",
+          "作る画面へ移るよ。分からないところがあったら、画面の「クンに聞く」を押してね。クンが説明しに来るよ！"]);
+        setTimeout(function(){ window.top.location.href = "../../samples/" + oid + ".html"; }, 900);
       }
       /* 色を選び直す：右の画面を見本の全体表示（色の選択肢）に戻す。決めた内容・金額はそのまま残る */
       function backToColorChoices(from){

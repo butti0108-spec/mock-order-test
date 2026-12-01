@@ -245,6 +245,10 @@ footer a{color:var(--blue-deep)}
 </div>
 
 <div class="confirm" id="confirmView">
+  <div style="margin:4px 0 14px;display:flex;gap:10px;align-items:flex-start;background:#eef4fb;border-radius:14px;border-top-left-radius:4px;padding:12px 14px;text-align:left">
+    <img src="../assets/kun-face-ncjfx65d.jpg" alt="クン" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none">
+    <p style="font-size:14.5px;line-height:1.6">わぁ、入力が終わったんだね！　おつかれさま！　ここまで決めた内容と金額を、最後に一緒に確認しよう。このままお申し込みに進んでも大丈夫かな？　それとも、もう一度確認しておきたいところはある？　気になることがあったら、遠慮なく教えてね、クン！</p>
+  </div>
   <h2>内容の確認</h2>
   <p>この内容で制作します。よくご確認ください。</p>
   <div class="receipt">
@@ -297,12 +301,18 @@ footer a{color:var(--blue-deep)}
 </div>
 
 <div class="paid" id="doneView">
-  <h2>送信が完了しました</h2>
-  <p style="margin-top:8px">ご注文を受け付けました。</p>
-  <p style="margin-top:8px" id="doneMailLine">受付内容を書いたメールを、ご入力のメールアドレスへお送りしました。</p>
+  <h2 style="text-align:center;font-size:23px">受付完了</h2>
+  <p style="margin-top:20px;text-align:center"><span style="font-size:12.5px">受付番号</span><br><b id="doneNum" style="font-size:17px;white-space:nowrap"></b></p>
+  <div style="margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;text-align:left">
+    <p style="font-size:15.5px;line-height:1.6">申し込みを受け付けました。ありがとうございます。</p>
+    <p style="font-size:15.5px;line-height:1.6;margin-top:10px">公開されましたら、メールにてご連絡いたしますので、お待ちください。</p>
+  </div>
+  <p style="margin-top:14px" id="doneMailLine">受付内容を書いたメールを、ご入力のメールアドレスへお送りしました。</p>
   <p class="hint" id="doneSimNote" style="display:none">試作品のため、実際の送信とメール送信は行われていません。本番では、工房への送信が自動で行われ、受付メールが送られます。</p>
-  <p style="margin-top:8px">受付番号：<b id="doneNum"></b></p>
-  <p style="margin-top:8px">これから制作を開始します。完成しましたら、ページのURLをお知らせします。</p>
+  <div style="margin-top:22px;display:flex;gap:10px;align-items:flex-start;background:#eef4fb;border-radius:14px;border-top-left-radius:4px;padding:12px 14px;text-align:left">
+    <img src="../assets/kun-face-ncjfx65d.jpg" alt="クン" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none">
+    <p style="font-size:14.5px;line-height:1.6">やったー！　お申し込みの手続き、最後までできたね！　一つずつ選んで、ここまで進めてくれてありがとう！　クンもうれしいよ！　これから工房でホームページを作っていくから、出来上がりを楽しみにしていてね。また何かあったら、いつでも会いに来てね！　ありがとう、クン！</p>
+  </div>
 </div>
 
 <div class="paid" id="sendErrView">
@@ -1422,6 +1432,27 @@ document.getElementById('orderForm').addEventListener('submit', function(e){
   cv.scrollIntoView({behavior: 'smooth', block: 'start'});
   setTimeout(termsCheck, 60);
 });
+</script>
+
+<button type="button" id="kunHelpBtn" style="position:fixed;right:14px;bottom:14px;z-index:60;display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #C67C2E;border-radius:999px;padding:6px 16px 6px 6px;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;font-family:inherit"><img src="../assets/kun-face-ncjfx65d.jpg" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover">クンに聞く</button>
+<div id="kunHelpPop" hidden style="position:fixed;inset:0;z-index:61;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:18px">
+  <div style="background:#fff;border-radius:14px;max-width:520px;width:100%;padding:20px;max-height:82vh;overflow:auto">
+    <p style="font-weight:700;font-size:16px">この画面の使い方（クン）</p>
+    <p style="margin-top:10px;line-height:1.7;font-size:14.5px">ここは、選んだ見本に入っている文章や写真を、自分の内容に入れ替えていく画面だよ。項目ごとに分かれているから、上から一つずつ見ていってね。</p>
+    <p style="margin-top:8px;line-height:1.7;font-size:14.5px">・店名やキャッチコピーは、そのまま書き換えれば大丈夫。<br>・写真は、見本の写真と入れ替えたり、手持ちの写真を足したりできるよ。<br>・まだ決まっていない所は、空欄のまま進めても大丈夫。あとから修正もできるよ。</p>
+    <p style="margin-top:8px;line-height:1.7;font-size:14.5px">入力した内容は、この端末のこのブラウザの中に残るから、途中で閉じても、同じスマホ・同じブラウザで開き直せば続きから始められるよ。</p>
+    <p style="margin-top:8px;line-height:1.7;font-size:14.5px">全部入れたら「入力内容を確定する」を押してね。そのあと、内容と金額の確認→お支払い→工房への自動送信、の順に進むよ。送信ボタンを押す必要はないから、送り忘れの心配はないよ。</p>
+    <button type="button" id="kunHelpClose" style="margin-top:14px;width:100%;min-height:48px;border-radius:10px;border:2px solid #C67C2E;background:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">閉じる</button>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('kunHelpBtn'),pop=document.getElementById('kunHelpPop'),cls=document.getElementById('kunHelpClose');
+  btn.addEventListener('click',function(){pop.hidden=false;pop.style.display='flex';});
+  function hide(){pop.hidden=true;pop.style.display='none';}
+  cls.addEventListener('click',hide);
+  pop.addEventListener('click',function(e){if(e.target===pop)hide();});
+})();
 </script>
 </body>
 </html>
