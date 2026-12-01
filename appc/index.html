@@ -1070,6 +1070,11 @@ p.kun-lead{color:#122a5c}
         "<p>こんにちは、クンだよ。アプリ工房の料金や内容で気になるところがあったら、ここでぼくが答えるよ。下のボタンから、聞きたいことを選んでね。</p>" +
         "<p>ぼくは要点を短く伝えて、詳しい場所を案内するね。選ぶと、右のページもその場所へ一緒に動くよ。</p>" +
         "<p>クンとシロでは、答え方や言葉のニュアンスがちょっと変わることがあるよ。そこは覚えておいてね、クン！</p>";
+      var GREETING_SHIRO =
+        "<p class=\"kun-lead\">まず、私の使い方を案内します。</p>" +
+        "<p>こんにちは、シロです。アプリ工房の料金や内容で気になるところがあったら、ここで私が答えます。下のボタンから、聞きたいことを選んでください。</p>" +
+        "<p>私は要点を短く伝えて、詳しい場所を案内します。選ぶと、右のページもその場所へ一緒に動きます。</p>" +
+        "<p>クンとシロでは、答え方や言葉のニュアンスがちょっと変わることがあります。そこは覚えておいてください。</p>";
 
       var TOPICS = {
         money: {
@@ -1572,7 +1577,7 @@ p.kun-lead{color:#122a5c}
       }
       function rootChoices(caption) {
         var items = CATEGORIES.map(function (c) { return { id: c.id, label: c.label }; });
-        return addChoices(items, caption || "まずは、大きな話題から選んでね！ クン！");
+        return addChoices(items, caption || (document.body && document.body.dataset.guide === "シロ" ? "まずは、大きな話題から選んでね。" : "まずは、大きな話題から選んでね！ クン！"));
       }
       function showCategory(cat) {
         clearChoices();
@@ -1681,7 +1686,8 @@ p.kun-lead{color:#122a5c}
       }
 
       /* 初期表示：あいさつ＋大きな話題だけの選択肢 */
-      addKun(GREETING);
+      var greetingRow = addKun(GREETING);
+      if (greetingRow) greetingRow.classList.add("msg-greeting");
       rootChoices();
 
       /* ===== 自由入力（ポップアップ） =====
@@ -1796,6 +1802,7 @@ p.kun-lead{color:#122a5c}
   function applyGuide(name, face){
     var from = guideName;
     guideName = name;
+    if (document.body) document.body.dataset.guide = name;
     if (face) guideFace = face;
     /* 差し替えは本文だけでなく、バナー（Q＆クンの見出し・顔）を含む全体を対象にする */
     swapNameIn(document.body, from, name);
@@ -1806,6 +1813,20 @@ p.kun-lead{color:#122a5c}
       else if (name === "クン" && kunFace) img.src = kunFace;
     });
     document.querySelectorAll(".inline-answer .msg-kun").forEach(function(row){ applyGuideToRow(row); });
+    /* 導入ブロックは発言ではなく画面の案内なので、今の案内役に必ずそろえる */
+    var headP = document.querySelector(".kun-head p");
+    if (headP) headP.textContent = name === "シロ" ? "アプリ工房の料金や内容の質問は、私が答えます" : "アプリ工房の料金や内容の質問は、ぼくが答えるよ";
+    var secQa = document.getElementById("sec-qa");
+    if (secQa) secQa.setAttribute("aria-label", "Q＆" + name);
+    var kunPanelEl = document.getElementById("kunPanel");
+    if (kunPanelEl) kunPanelEl.setAttribute("aria-label", name + "との対話");
+    document.title = "アプリ工房 Q＆" + name + "試作";
+    var grow = document.querySelector(".msg-greeting");
+    if (grow) {
+      var gb = grow.querySelector(".bubble") || grow;
+      gb.innerHTML = name === "シロ" ? GREETING_SHIRO : GREETING;
+      applyGuideToRow(grow);
+    }
     try { parent.postMessage({ type: "kobo-guide-ack", guide: name === "シロ" ? "shiro" : "kun" }, "*"); } catch (e) {}
   }
   window.addEventListener("message", function(e){
