@@ -18,6 +18,10 @@
       .sheet-in { animation: seamIn .3s ease-out; }
       @keyframes seamOut { from { transform: rotateY(0deg); } to { transform: rotateY(88deg); } }
       @keyframes seamIn { from { transform: rotateY(-88deg); } to { transform: rotateY(0deg); } }
+      .sheet-out-r { animation: seamOutR .26s ease-in forwards; }
+      .sheet-in-r { animation: seamInR .3s ease-out; }
+      @keyframes seamOutR { from { transform: rotateY(0deg); } to { transform: rotateY(-88deg); } }
+      @keyframes seamInR { from { transform: rotateY(88deg); } to { transform: rotateY(0deg); } }
       /* Web／アプリは画面全体ではなく、右パネルの場所に開く窓にする。
          上のタブと左の対話は残る。バーの形は両方で同じにする。 */
       .win { position: fixed; z-index: 9999; background: #FAF8F5; flex-direction: column; box-shadow: -4px 0 24px rgba(0,0,0,.14); }
@@ -140,7 +144,7 @@
               document.documentElement.classList.remove("seam-active");
               if (col) { col.style.perspective = ""; col.style.background = ""; }
             }, 320);
-          }, 190);
+          }, 260);
         }
         function seamClose(el) {
           var seamBg = seamBgFor(el);
@@ -150,24 +154,24 @@
           document.documentElement.style.background = seamBg;
           document.documentElement.classList.add("seam-active");
           if (col) { col.style.perspective = "1400px"; col.style.background = seamBg; }
-          el.classList.add("sheet-out");
+          el.classList.add("sheet-out-r");
           setTimeout(function () {
             if (faces) {
               faces.style.visibility = "visible";
-              faces.classList.add("sheet-in");
+              faces.classList.add("sheet-in-r");
             }
             setTimeout(function () {
-              el.classList.remove("sheet-out");
+              el.classList.remove("sheet-out-r");
               el.style.visibility = "hidden";
               el.style.pointerEvents = "none";
               if (openWin && openWin.el === el) openWin = null;
-              if (faces) faces.classList.remove("sheet-in");
+              if (faces) faces.classList.remove("sheet-in-r");
               document.body.classList.remove("seam-persp");
               document.documentElement.style.background = "";
               document.documentElement.classList.remove("seam-active");
               if (col) { col.style.perspective = ""; col.style.background = ""; }
             }, 320);
-          }, 190);
+          }, 260);
         }
         window.addEventListener("resize", function () {
           if (!openWin) return;

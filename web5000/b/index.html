@@ -891,9 +891,13 @@
       .dc-choice-on{ border-color:var(--orange); background:var(--orange-tint); cursor:default; }
       .stage-flip.flip-out{ animation:flipOut .26s ease-in forwards; }
       .stage-flip.flip-in{ animation:flipIn .3s ease-out; }
+      .stage-flip.flip-out-r{ animation:flipOutR .26s ease-in forwards; }
+      .stage-flip.flip-in-r{ animation:flipInR .3s ease-out; }
       @keyframes flipOut{ from{ transform:rotateY(0deg); } to{ transform:rotateY(88deg); } }
       @keyframes flipIn{ from{ transform:rotateY(-88deg); } to{ transform:rotateY(0deg); } }
-      @media (prefers-reduced-motion: reduce){ .stage-flip.flip-out, .stage-flip.flip-in{ animation:none; } }
+      @keyframes flipOutR{ from{ transform:rotateY(0deg); } to{ transform:rotateY(-88deg); } }
+      @keyframes flipInR{ from{ transform:rotateY(88deg); } to{ transform:rotateY(0deg); } }
+      @media (prefers-reduced-motion: reduce){ .stage-flip.flip-out, .stage-flip.flip-in, .stage-flip.flip-out-r, .stage-flip.flip-in-r{ animation:none; } }
       .face-head{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:2px 0 12px; }
       .face-head .fh-title{ font-weight:900; font-size:1.02rem; }
       .face-head .fh-note{ font-size:.83rem; color:var(--ink-2); }
@@ -4912,17 +4916,26 @@
       }
       /* プレビュー（できあがりの見本）は、作成フェイスの中の元の場所に固定。
          一覧入力の間も含め、場所も大きさも一切変えない */
+      var faceTrail = [];
       function flipTo(target){
         updateFreeBox();
         var faces = ["faceReady", "faceCreate", "faceSummary", "faceSchedule", "facePayment"].map(function(id){ return document.getElementById(id); });
+        var current = null;
+        faces.forEach(function(f){ if (f && !f.hidden) current = f; });
+        if (current === target){ refreshStageBar(); return; }
         if (reduced){ faces.forEach(function(f){ if (f) f.hidden = f !== target; }); refreshStageBar(); return; }
+        if (current && faceTrail[faceTrail.length - 1] !== current) faceTrail.push(current);
+        var back = faceTrail.length >= 2 && faceTrail[faceTrail.length - 2] === target;
+        if (back) faceTrail.pop(); else faceTrail.push(target);
+        var outCls = back ? "flip-out-r" : "flip-out";
+        var inCls = back ? "flip-in-r" : "flip-in";
         var flip = document.getElementById("stageFlip");
-        flip.classList.add("flip-out");
+        flip.classList.add(outCls);
         setTimeout(function(){
           faces.forEach(function(f){ if (f) f.hidden = f !== target; });
           refreshStageBar();
-          flip.classList.remove("flip-out"); flip.classList.add("flip-in");
-          setTimeout(function(){ flip.classList.remove("flip-in"); }, 330);
+          flip.classList.remove(outCls); flip.classList.add(inCls);
+          setTimeout(function(){ flip.classList.remove(inCls); }, 330);
         }, 270);
       }
       function flipFaces(){
