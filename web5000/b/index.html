@@ -1597,7 +1597,15 @@
       }
       .msg-leftover .ml-copy{ width:100%; }
     </style>
-  <script src="./img-data-b1.js"></script><script src="./img-data-b2.js"></script><script src="./img-data-b3.js"></script><script>document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll('img[src^="assets/"]').forEach(function(im){var k=im.getAttribute("src").slice(7);if(window.__IMGB&&window.__IMGB[k])im.src=window.__IMGB[k];});});</script></head>
+  <script src="./img-data-b1.js"></script><script src="./img-data-b2.js"></script><script src="./img-data-b3.js"></script><script>document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll('img[src^="assets/"]').forEach(function(im){var k=im.getAttribute("src").slice(7);if(window.__IMGB&&window.__IMGB[k])im.src=window.__IMGB[k];});});</script><style>
+/* リハーサル埋め込み調整：窓の中で殻と二重になる要素を隠す（試作B正本には入れない、リハーサル側コピーだけの調整）
+   - B自身のサイトヘッダー（案内役の切り替え・工房名・遊ぶボタン）は殻側にあるため隠す
+   - 「クンの一言」スイッチとその説明は、窓の中では出さない */
+header.site-head { display: none !important; }
+#chattySwitch { display: none !important; }
+.panel-head .chatty-desc { display: none !important; }
+</style>
+</head>
   <body>
     <!-- ================= SITE HEAD（ポートフォリオと共通の頭） ================= -->
     <header class="site-head">

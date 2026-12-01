@@ -162,6 +162,9 @@
           var els = [];
           var layer = document.querySelector("div.fixed.z-40");
           if (layer) els.push(layer);
+          /* 殻には対話レイヤーの写しがもう1つある（section.kun-layer）。
+             これは親の visibility:hidden を自身の指定で突き抜けて表示されるため、個別に隠す対象へ入れる */
+          document.querySelectorAll("section.kun-layer").forEach(function (el) { if (els.indexOf(el) < 0) els.push(el); });
           var r = panelRegion();
           if (r && r.col && r.col.parentElement) {
             var sib = r.col.parentElement.querySelector(":scope > aside");
