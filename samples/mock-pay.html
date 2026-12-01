@@ -49,7 +49,7 @@ footer{margin-top:34px;font-size:13px;color:var(--ink-2);text-align:center}
     <p>受付番号</p>
     <p class="rnum" id="dispNum">—</p>
     <p>金額</p>
-    <p class="amount">10,000円（税込）</p>
+    <p class="amount" id="dispAmt">10,000円（税込）</p>
   </div>
   <p class="err" id="noNum">受付番号が確認できませんでした。注文ページに戻って、確定からやり直してください。</p>
   <button type="button" class="btn" id="mockDoneBtn">お支払いを完了する（試作品）</button>
@@ -64,6 +64,9 @@ footer{margin-top:34px;font-size:13px;color:var(--ink-2);text-align:center}
 
 <script>
 var q = new URLSearchParams(location.search);
+var amtP = parseInt(q.get('amt') || '', 10);
+if (!(amtP > 0)) amtP = 5000;
+document.getElementById('dispAmt').textContent = amtP.toLocaleString('ja-JP') + '円' + (q.get('fromamt') === '1' ? '〜' : '') + '（税込）';
 var num = q.get('num') || '';
 var from = q.get('from') || '';
 if (!/^order-\d{2}\.html$/.test(from)) from = 'index.html';

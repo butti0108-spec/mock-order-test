@@ -1239,7 +1239,7 @@ document.getElementById('backBtn').addEventListener('click', function(){
 });
 payBtn.addEventListener('click', function(){
   saveOrder().then(function(){
-    location.href = 'mock-pay.html?num=' + encodeURIComponent(receiptNum) + '&from=' + encodeURIComponent(location.pathname.split('/').pop());
+    location.href = 'mock-pay.html?num=' + encodeURIComponent(receiptNum) + '&from=' + encodeURIComponent(location.pathname.split('/').pop()) + (window.__AMTQ || '');
   });
 });
 
@@ -1471,6 +1471,32 @@ document.getElementById('orderForm').addEventListener('submit', function(e){
   function hide(){pop.hidden=true;pop.style.display='none';}
   cls.addEventListener('click',hide);
   pop.addEventListener('click',function(e){if(e.target===pop)hide();});
+})();
+</script>
+
+<script>
+/* 金額の引き継ぎ：選んだプランの合計を表示する（パラメータが無い時は土台の5,000円）。
+   モックなのは実際のお金が動く所だけで、表示する金額は本番と同じにする。 */
+(function(){
+  var q = new URLSearchParams(location.search);
+  var amt = parseInt(q.get('amt') || '', 10);
+  if (!(amt > 0)) amt = 5000;
+  var from = q.get('fromamt') === '1';
+  var label = amt.toLocaleString('ja-JP') + '円' + (from ? '〜' : '');
+  window.__AMTQ = '&amt=' + amt + (from ? '&fromamt=1' : '');
+  function apply(){
+    var btn = document.getElementById('payBtn');
+    if (btn) btn.textContent = 'お支払いへ進む（' + label + '）';
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var nodes = [];
+    while (walker.nextNode()){
+      var pn = walker.currentNode.parentNode;
+      if (pn && (pn.tagName === 'SCRIPT' || pn.tagName === 'STYLE')) continue;
+      if (walker.currentNode.nodeValue.indexOf('料金は10,000円（税込）です') >= 0) nodes.push(walker.currentNode);
+    }
+    nodes.forEach(function(n){ n.nodeValue = n.nodeValue.replace('料金は10,000円（税込）です', '料金は' + label + '（税込）です'); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
 })();
 </script>
 </body>

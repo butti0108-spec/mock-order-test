@@ -4466,7 +4466,8 @@
         var oid = orderMap[selTpl && selTpl.id] || "order-01";
         addKun(["見本が決まったね！ ここからは、自分のホームページにしていく時間だよ。",
           "作る画面へ移るよ。分からないところがあったら、画面の「クンに聞く」を押してね。クンが説明しに来るよ！"]);
-        setTimeout(function(){ window.top.location.href = "../../samples/" + oid + ".html"; }, 900);
+        var amtT = calcTotal();
+        setTimeout(function(){ window.top.location.href = "../../samples/" + oid + ".html?amt=" + amtT.total + (amtT.from ? "&fromamt=1" : ""); }, 900);
       }
       /* 色を選び直す：右の画面を見本の全体表示（色の選択肢）に戻す。決めた内容・金額はそのまま残る */
       function backToColorChoices(from){
