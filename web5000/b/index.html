@@ -7284,6 +7284,11 @@ window.addEventListener("message", function(e){
   if (!d || d.type !== "kobo-guide") return;
   var g = d.guide === "shiro" ? "shiro" : "kun";
   try { if (typeof setGuide === "function" && typeof guide !== "undefined" && guide !== g) setGuide(g); } catch (err) {}
+  try { parent.postMessage({ type: "kobo-guide-ack", guide: g }, "*"); } catch (err) {}
+});
+/* 開いたら殻へ案内役を要求する（開く時の1回送りが届かなかった場合の取り直し） */
+[0, 600, 1500].forEach(function(t){
+  setTimeout(function(){ try { parent.postMessage({ type: "kobo-guide-request" }, "*"); } catch (e) {} }, t);
 });
 </script>
 </body>

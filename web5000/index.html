@@ -70,11 +70,18 @@
   }
   window.addEventListener("message", function(e){
     var d = e && e.data;
-    if (!d || d.type !== "kobo-guide") return;
-    last = d; fwd();
-    setTimeout(fwd, 300); setTimeout(fwd, 1000);
+    if (!d) return;
+    if (d.type === "kobo-guide") { last = d; fwd(); setTimeout(fwd, 300); setTimeout(fwd, 1000); return; }
+    /* Bからの要求・受領確認は、殻（ルート）へそのまま上げる */
+    if (d.type === "kobo-guide-request" || d.type === "kobo-guide-ack") {
+      try { window.parent.postMessage(d, "*"); } catch (err) {}
+    }
   });
-  window.addEventListener("load", fwd);
+  window.addEventListener("load", function(){
+    fwd();
+    var f = document.querySelector("iframe");
+    if (f) f.addEventListener("load", function(){ fwd(); setTimeout(fwd, 500); setTimeout(fwd, 1500); setTimeout(fwd, 3000); });
+  });
 })();
 </script>
 </body>

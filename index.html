@@ -101,6 +101,24 @@
           if (al === "クンと話す" || tx === "クン") currentGuide = "kun";
           else if (al === "シロと話す" || tx === "シロ") currentGuide = "shiro";
         }, true);
+        function readShellGuide() {
+          var btns = document.querySelectorAll("aside button[aria-pressed='true']");
+          for (var i = 0; i < btns.length; i++) {
+            var tx = btns[i].textContent.replace(/\s+/g, " ").trim();
+            if (tx === "クン") return "kun";
+            if (tx === "シロ") return "shiro";
+          }
+          return null;
+        }
+        window.addEventListener("message", function (e) {
+          var d = e && e.data;
+          if (!d || (d.type !== "kobo-guide-ack" && d.type !== "kobo-guide-request")) return;
+          if (!openWin || !openWin.el) return;
+          var fr = openWin.el.querySelector("iframe");
+          if (!fr || fr.contentWindow !== e.source) return;
+          if (d.type === "kobo-guide-ack") openWin.el._ackGuide = d.guide;
+          else postGuide(openWin.el);
+        });
         function postGuide(el) {
           var fr = el.querySelector("iframe");
           if (!fr || !fr.contentWindow) return;
@@ -155,6 +173,10 @@
           if (kunGuardTimer) clearInterval(kunGuardTimer);
           kunGuardTimer = setInterval(function () {
             kunLayerEls().forEach(function (el) { if (el.style.visibility !== "hidden") el.style.visibility = "hidden"; });
+            /* 案内役の追随：殻の選択を読み直し、窓側の受領確認が今の選択と違う間は送り直す */
+            var sg = readShellGuide();
+            if (sg && sg !== currentGuide) currentGuide = sg;
+            if (openWin && openWin.el && openWin.el._ackGuide !== currentGuide) postGuide(openWin.el);
           }, 300);
         }
         function restoreKunLayer(){
@@ -164,6 +186,7 @@
           kunHiddenEls = [];
         }
         function seamOpen(el) {
+          el._ackGuide = null;
           hideKunLayer();
           var seamBg = seamBgFor(el);
           var r = panelRegion();

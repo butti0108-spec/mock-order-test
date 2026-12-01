@@ -1797,14 +1797,38 @@ p.kun-lead{color:#122a5c}
     var from = guideName;
     guideName = name;
     if (face) guideFace = face;
-    var main = document.querySelector("main.content") || document.body;
-    swapNameIn(main, from, name);
+    /* 差し替えは本文だけでなく、バナー（Q＆クンの見出し・顔）を含む全体を対象にする */
+    swapNameIn(document.body, from, name);
+    var head = document.querySelector(".kun-head img.face");
+    if (head) {
+      if (!kunFace) kunFace = head.src;
+      if (name === "シロ" && guideFace) head.src = guideFace;
+      else if (name === "クン" && kunFace) head.src = kunFace;
+    }
     document.querySelectorAll(".inline-answer .msg-kun").forEach(function(row){ applyGuideToRow(row); });
+    try { parent.postMessage({ type: "kobo-guide-ack", guide: name === "シロ" ? "shiro" : "kun" }, "*"); } catch (e) {}
   }
   window.addEventListener("message", function(e){
     var d = e && e.data;
     if (!d || d.type !== "kobo-guide") return;
     applyGuide(d.guide === "shiro" ? "シロ" : "クン", d.face || null);
+  });
+  /* 後から描き直された部分（テンプレートで再生成されるバナー・答え等）にも、選ばれている案内役を追随させる */
+  var guideObserver = new MutationObserver(function(muts){
+    if (guideName === "クン") return;
+    muts.forEach(function(m){
+      Array.prototype.forEach.call(m.addedNodes, function(node){
+        if (node.nodeType !== 1) return;
+        if (node.classList && node.classList.contains("msg-kun")) applyGuideToRow(node);
+        if (node.querySelectorAll) node.querySelectorAll(".msg-kun").forEach(function(row){ applyGuideToRow(row); });
+        swapNameIn(node, "クン", guideName);
+      });
+    });
+  });
+  if (document.body) guideObserver.observe(document.body, { childList: true, subtree: true });
+  /* 開いたら殻へ案内役を要求する（開く時の1回送りが届かなかった場合の取り直し） */
+  [0, 600, 1500].forEach(function(t){
+    setTimeout(function(){ try { parent.postMessage({ type: "kobo-guide-request" }, "*"); } catch (e) {} }, t);
   });
   function harvestKunRows(fn){
     var before = new Set(Array.prototype.slice.call(chatBody.children));
