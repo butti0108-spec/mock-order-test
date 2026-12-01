@@ -1775,6 +1775,13 @@
                   </dl>
                   <p class="ready-note">左の対話で「作りはじめる」を押すと、この画面が見本選びに変わります。クンとの対話は、そのまま続いています。</p>
                 </div>
+                <div class="ready-card" id="readyPlanExplain" hidden>
+                  <p class="ready-note" style="margin-top:0;">このページで作るのは、見本を1つ選んで、文章や写真を差し込む形のお店のホームページです。作る見本は、どちらのプランでも同じです。違うのは、あとから直す時の形だけです。</p>
+                  <dl class="ready-list">
+                    <div><dt>5,000円</dt><dd>まずは5,000円で作る（税込・公開の作業のみ）。あとから直す時は、修正1回3,000円で工房が直します</dd></div>
+                    <div><dt>50,000円</dt><dd>編集し放題（5,000円＋45,000円・税込）。あとから自分で何回でも直せます。修正のたびの3,000円はかかりません（月額なし）</dd></div>
+                  </dl>
+                </div>
               </div>
 
               <!-- BACK: 作成（第2段階） -->
@@ -2078,6 +2085,42 @@
         if (PRESET.support && state.options.indexOf("support") < 0) state.options.push("support");
       }
       var presetPlanDone = false;
+      /* プランの聞き方（2026-12-01 本人決定）：プランは見本を選ぶ前に聞く。
+         色を決める段階で金額の話に戻ると、考えることが混ざってしまうため。
+         料金から入った時（PRESET）は決まっているので聞かない。 */
+      var planGateDone = !!PRESET;
+      var planGateShown = false;
+      function renderPlanGate(){
+        if (!planGateShown){
+          planGateShown = true;
+          addKun(["作り始める前に、プランを決めておこうクン。2つのパターンがあるよ。",
+            "右の画面に、プランの説明を出しておいたよ。あとから直す時の形が違うだけだから、作る見本はどっちでも同じだよ。"]);
+        }
+        var ex = document.getElementById("readyPlanExplain");
+        if (ex) ex.hidden = false;
+        var ghtml = '<p class="ct-label">プランを選んでください（タップで進みます）</p>';
+        ghtml += '<button type="button" class="plan-choice" data-gate-plan="p5000"><span class="pc-price">5,000円<small>（税込）</small></span><span class="pc-name">まずは5,000円で作る</span><span class="pc-note">公開の作業だけのプラン。あとから直す時は、修正1回3,000円で工房が直します</span></button>';
+        ghtml += '<button type="button" class="plan-choice" data-gate-plan="p50000"><span class="pc-price">50,000円<small>（税込）</small></span><span class="pc-name">編集し放題（＋45,000円）</span><span class="pc-note">あとから自分で何回でも直せます。修正のたびの3,000円はかかりません（月額なし）</span></button>';
+        control.innerHTML = ghtml;
+        control.querySelectorAll("[data-gate-plan]").forEach(function(btn){
+          btn.addEventListener("click", function(){
+            state.plan = btn.getAttribute("data-gate-plan");
+            state.selfEditOff = false;
+            planGateDone = true;
+            var p = PLANS[state.plan];
+            var ex2 = document.getElementById("readyPlanExplain");
+            if (ex2) ex2.hidden = true;
+            var row = document.querySelector("#readyPlanRow dd");
+            if (row) row.textContent = p.price + "（税込）・" + p.name;
+            addDone("選んだプラン", p.price + " " + p.name);
+            addKun([p.price + "の「" + p.name + "」でいくね、ワンッ！",
+              "このプランで、見本を選んでいこう。"]);
+            if (stage === "select"){ showSelStep(1); renderSelControl(); }
+            else renderControl();
+          });
+        });
+        updateFreeBox();
+      }
       function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
       function menuFilled(){ return state.menu.filter(function(m){ return m.n.trim() || m.p.trim(); }); }
       /* メニューの入力欄に出す見本の文字：プレビューに出ている見本のメニューを
@@ -3606,6 +3649,7 @@
         document.getElementById("ctHeroBack").addEventListener("click", renderClosingControl);
       }
       function renderControl(){
+        if (!planGateDone){ renderPlanGate(); return; }
         closeChangeMenu();
         setPlayBar(true);
         if (stepPhase === "intro"){ renderIntroControl(); updateFreeBox(); return; }
@@ -3625,6 +3669,7 @@
             toSummary();
             return;
           }
+          if (planGateDone){ toSummary(); return; }
           var html = '<p class="ct-label">プランを選んでください（タップで進みます）</p>';
           Object.keys(PLANS).forEach(function(k){
             var p = PLANS[k];
@@ -4781,12 +4826,6 @@
         var fhtml = '<p class="fc-label">' + GUIDE[guide].name + 'からの確認</p>' +
           '<div class="ct-stack">' +
           '<button type="button" class="btn btn-line dc-choice" id="dcColor"><span class="dc-choice-name">色を細かく変える</span><span class="dc-choice-note">' + (colorCustomOn ? '設定中は無料。いまは場所ごとに選んだ色です' : '設定中は無料（公開後は修正1回3,000円）') + '</span></button>';
-        if (!already50){
-          fhtml += '<button type="button" class="btn btn-line dc-choice" id="dcUpgrade"><span class="dc-choice-name">自己編集し放題（50,000円プラン）</span><span class="dc-choice-note">＋' + fmtYen(diff) + 'で直し放題・即時反映（月額なし）。変更は修正（1回3,000円）</span></button>';
-        } else {
-          /* すでに50,000円プランの時も、選択肢が消えたように見えないよう「選択中」の形で出し続ける */
-          fhtml += '<div class="btn btn-line dc-choice dc-choice-on" id="dcUpgradeOn" aria-pressed="true"><span class="dc-choice-name">自己編集し放題（50,000円プラン）</span><span class="dc-choice-note">いま選んでいます。直し放題・即時反映（月額なし）</span></div>';
-        }
         fhtml += '</div>';
         fc.innerHTML = fhtml;
         fc.hidden = false;
@@ -4808,19 +4847,6 @@
         fc.querySelector("#dcColor").addEventListener("click", acceptCustom);
         /* 色を決める場面では自由入力のボタンを隠し、対話欄を広く使う */
         updateFreeBox();
-        if (!already50){
-          fc.querySelector("#dcUpgrade").addEventListener("click", function(){
-            markUpgraded50(planKey());
-            state.plan = "p50000";
-            state.selfEditOff = false;
-            addDone("プランを変更", "50,000円 自己編集し放題プラン");
-            addKun(["「自己編集し放題」の<strong>50,000円プラン</strong>にしたよ、ワンッ！",
-              "作る時に使った<strong>編集画面を、公開したあとも永久に使い放題</strong>で使えるよ（<strong>月額はかからない</strong>よ）。",
-              "色も文章も写真も、変更・修正を自分でし放題にできるよ。しかも、自分で直したら、その場で即時に反映されるよ。5,000円のままだと公開後の変更は修正（1回3,000円）で工房が直す形で、反映まで数日お時間がかかるけど、このプランならその都度のお支払いも、待つ時間も要らないよ。",
-              "それじゃあ、この見本で作っていこうクン！"]);
-            decideFromFull();
-          });
-        }
       }
       /* ----- 見本の全体表示に出す、代表のページ内容 ----- */
       var TPL_SAMPLE = {
@@ -4905,6 +4931,33 @@
          「選び直す」に一本化する（左と右で同じ戻り先のボタンが重複しないように）。
          全体表示の間は renderFullControl が選択肢を出すので、そちらに任せる */
       function renderSelControl(){
+        if (!planGateDone){
+          if (!planGateShown){
+            planGateShown = true;
+            addKun(["作り始める前に、プランを決めておこうクン。2つのパターンがあるよ。",
+              "あとから直す時の形が違うだけだから、作る見本はどっちでも同じだよ。"]);
+          }
+          [1, 2, 3].forEach(function(i){ document.getElementById("selStep" + i).hidden = true; });
+          var ghtml = '<p class="ct-label">プランを選んでください（タップで進みます）</p>';
+          ghtml += '<button type="button" class="plan-choice" data-gate-plan="p5000"><span class="pc-price">5,000円<small>（税込）</small></span><span class="pc-name">まずは5,000円で作る</span><span class="pc-note">公開の作業だけのプラン。あとから直す時は、修正1回3,000円で工房が直します</span></button>';
+          ghtml += '<button type="button" class="plan-choice" data-gate-plan="p50000"><span class="pc-price">50,000円<small>（税込）</small></span><span class="pc-name">編集し放題（＋45,000円）</span><span class="pc-note">あとから自分で何回でも直せます。修正のたびの3,000円はかかりません（月額なし）</span></button>';
+          control.innerHTML = ghtml;
+          control.querySelectorAll("[data-gate-plan]").forEach(function(btn){
+            btn.addEventListener("click", function(){
+              state.plan = btn.getAttribute("data-gate-plan");
+              state.selfEditOff = false;
+              planGateDone = true;
+              var p = PLANS[state.plan];
+              addDone("選んだプラン", p.price + " " + p.name);
+              addKun([p.price + "の「" + p.name + "」でいくね、ワンッ！",
+                "じゃあ、見本を選んでいこう。まず、お店の種類を選んでね。"]);
+              showSelStep(1);
+              renderSelControl();
+            });
+          });
+          updateFreeBox();
+          return;
+        }
         setPlayBar(true);
         if (!document.getElementById("selFull").hidden){ renderFullControl(); return; }
         control.innerHTML = '<p class="ct-label">' + mword("見本選びを案内しています（選択は右の画面です）") + '</p>';
@@ -4968,6 +5021,7 @@
         if (colorCustomOn) applyCustomColors();
       }
       function openFullView(t){
+        if (!planGateDone) return;
         buildFullView(t);
         document.getElementById("selStep3").hidden = true;
         document.getElementById("selFull").hidden = false;
@@ -5036,6 +5090,7 @@
       document.querySelectorAll("[data-genre]").forEach(function(btn){
         btn.addEventListener("click", function(){
           if (stage !== "select") return;
+          if (!planGateDone) return;
           selGenre = btn.getAttribute("data-genre");
           addDone("お店の種類", selGenre);
           addKun("「" + esc(selGenre) + "」だね、了解クン！次は、<strong>雰囲気</strong>を選んでね。右の画面に出ているよ。");
@@ -5046,6 +5101,7 @@
       document.querySelectorAll("[data-mood]").forEach(function(btn){
         btn.addEventListener("click", function(){
           if (stage !== "select") return;
+          if (!planGateDone) return;
           selMood = btn.getAttribute("data-mood");
           addDone("雰囲気", selMood);
           renderTplGrid();
