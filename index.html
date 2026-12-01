@@ -9,30 +9,27 @@
     <link rel="icon" href="data:," />
     <title>ポートフォリオ＋クン案内フロー（保存できる版）</title>
     <style>
-      /* 窓の仕組み（リハーサル側の加工。試作A本体には無い）。
-         右パネル（タブ行の下）の場所に窓を開く。開閉は真ん中を軸にしたフリップの二拍：
-         既存画面が回って退き、窓が回って入る。戻る時は逆向き。
-         透け（フェード）は使わない。パッと切り替える形にもしない。 */
+      /* 入口の切り替えは、試作Bのフリップと同じ二拍の動きにする。
+         今の画面が真ん中を軸に回って退き（0.26秒）、入れ替わりに次の画面が回って入る（0.3秒）。
+         パッと切り替える・ふわっと消える形にはしない。 */
       body.seam-persp { perspective: 1400px; }
-      .sheet-in, .sheet-out-r { backface-visibility: hidden; }
+      .sheet-out, .sheet-in, .sheet-out-r, .sheet-in-r { backface-visibility: hidden; }
+      .sheet-out { animation: seamOut .26s ease-in forwards; }
+
       .sheet-in { animation: seamIn .3s ease-out; }
+      @keyframes seamOut { from { transform: rotateY(0deg); } to { transform: rotateY(88deg); } }
+      /* 窓が開いている間は、退く面（殻の既存画面）で殻側のフリップ（pane-flip系）を止める。
+         継ぎ目側の回転は WAAPI 方式に移してあるため、この指定では止まらない（裏の空転だけを止める） */
+      html.win-open [class*="pane-flipping"] { animation: none !important; }
       @keyframes seamIn { from { transform: rotateY(-88deg); } to { transform: rotateY(0deg); } }
       .sheet-out-r { animation: seamOutR .26s ease-in forwards; }
+      .sheet-in-r { animation: seamInR .3s ease-out; }
       @keyframes seamOutR { from { transform: rotateY(0deg); } to { transform: rotateY(-88deg); } }
-      /* 窓が開いている間は、殻の対話レイヤーの写しを全部隠す（ASIDE／固定レイヤー／ページ内レイヤー）。
-         要素ごとに隠す方式だと、自身の表示指定で突き抜ける写しが残るため、一括の指定にする。
-         あわせて、殻側のフリップ（pane-flip系）を止める。継ぎ目の回転はこの指定では止まらない。 */
-      html.win-open aside,
-      html.win-open div.fixed.z-40,
-      html.win-open section.kun-layer { visibility: hidden !important; }
-      html.win-open [class*="pane-flipping"] { animation: none !important; }
-      /* 窓の見た目。バー（戻るボタン＋話題ピル）は両方の窓で同じ形にし、色だけ話題色にする。 */
+      @keyframes seamInR { from { transform: rotateY(88deg); } to { transform: rotateY(0deg); } }
+      /* Web／アプリは画面全体ではなく、右パネルの場所に開く窓にする。
+         上のタブと左の対話は残る。バーの形は両方で同じにする。 */
       .win { position: fixed; z-index: 9999; background: #FAF8F5; flex-direction: column; box-shadow: -4px 0 24px rgba(0,0,0,.14); }
-      .win iframe { background: #FAF8F5; }
-      .win.win-app iframe { background: #EDF0F4; }
       .win-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #fff; border-bottom: 1px solid #E5DED3; flex: none; }
-      /* 遊ぶ機能は今回なしにする（本人の決定 2026-12-02）：入口ボタンを出さない */
-      button[aria-label$="と遊ぶ"] { display: none !important; }
       .win-back { flex: none; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 999px; background: #33302B; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
       .win-app { background: #EDF0F4; }
       .win-bar-web { background: #FBF4E8; border-bottom-color: #EBDCC4; }
@@ -69,33 +66,89 @@
     </div>
     <script>
       (function () {
-        "use strict";
-        /* 窓の仕組み（リハーサル側の加工）。試作Aの対話から Web（5,000円）／アプリの流れを、
-           右パネルの場所に開く窓で出すための一式。窓の中身（web5000／appc）には触らない。
-           仕組みはこの1か所だけに置く：開閉と回転、対話レイヤーを隠す指定（CSS側）、
-           タブの一致、案内役の受け渡し、入口の検出。 */
-
-        function norm(el) { return (el.textContent || "").replace(/\s+/g, " ").trim(); }
-
-        /* ---------- 窓の部品 ---------- */
-        var webWin = { el: document.getElementById("web5000-overlay"), frame: document.getElementById("web5000-frame"), topic: "Webページ作成", bg: "#FAF8F5" };
-        var appWin = { el: document.getElementById("appc-overlay"), frame: document.getElementById("appc-frame"), topic: "専用アプリ作成", bg: "#EDF0F4" };
-        /* 中身は先に読み込んでおく（開いた瞬間に白い空白が出ないようにするため） */
-        if (!webWin.frame.getAttribute("src")) webWin.frame.setAttribute("src", "./web5000/index.html");
-        if (!appWin.frame.getAttribute("src")) appWin.frame.setAttribute("src", "./appc/index.html");
-        document.getElementById("web5000-close").addEventListener("click", function () { restoreTab = true; closeWindow(webWin); });
-        document.getElementById("appc-close").addEventListener("click", function () { restoreTab = true; closeWindow(appWin); });
-        /* 白対策2：窓は閉じている間も透明のまま描画しておく（visibility で消すと
-           開く瞬間に初回描画が走って白くなるため）。クリックは透過させる */
-        [webWin, appWin].forEach(function (w) { w.el.style.opacity = "0"; w.el.style.visibility = "visible"; });
-
-        /* ---------- 右パネルの場所（タブ行の下） ---------- */
-        var TAB_LABELS = ["ポートフォリオ", "Webページ作成", "専用アプリ作成", "小規模店舗予約システム"];
+        var overlay = document.getElementById("web5000-overlay");
+        var frame = document.getElementById("web5000-frame");
+        function webPlanQuery(node) {
+          var host = node && node.closest ? node.closest('[id^="price-web-"]') : null;
+          if (host) {
+            if (host.id === "price-web-publish") return "?plan=p5000";
+            if (host.id === "price-web-support") return "?plan=p10000";
+            if (host.id === "price-web-selfedit") return "?plan=p50000";
+            if (host.id === "price-web-full") return "?plan=p50000&support=1";
+            return "";
+          }
+          // 左の料金カードから来た時は、カード自身の金額で判別する。
+          var btn = node && node.closest ? node.closest("button, a, [role='button']") : null;
+          var el = btn, depth = 0;
+          while (el && depth < 4) {
+            var t = normalizedText(el);
+            if (t.length < 220) {
+              if (t.indexOf("55,000円") >= 0) return "?plan=p50000&support=1";
+              if (t.indexOf("50,000円") >= 0) return "?plan=p50000";
+              if (t.indexOf("10,000円") >= 0) return "?plan=p10000";
+              if (t.indexOf("5,000円") >= 0) return "?plan=p5000";
+            }
+            el = el.parentElement; depth++;
+          }
+          return "";
+        }
+        // 右パネルの場所（タブ行の下）を実測して、窓はそこにだけ開く。
+        var openWin = null;
+        var kunHiddenEls = [];
+        var currentGuide = "kun";
+        var preTabLabel = null;
+        var restoreTab = false;
+        var TAB_LABELS_R = ["ポートフォリオ", "Webページ作成", "専用アプリ作成", "小規模店舗予約システム"];
+        function selectedTabLabel() {
+          var bs = document.querySelectorAll("button[aria-pressed='true']");
+          for (var i = 0; i < bs.length; i++) { var t = normalizedText(bs[i]); if (TAB_LABELS_R.indexOf(t) >= 0) return t; }
+          return null;
+        }
+        function setHeaderNav(hidden) {
+          Array.prototype.forEach.call(document.querySelectorAll("button"), function (b) {
+            var t = normalizedText(b);
+            if (t === "About" || t === "Works" || t === "Contact") b.style.display = hidden ? "none" : "";
+          });
+        }
+        document.addEventListener("click", function (e) {
+          var b = e.target && e.target.closest ? e.target.closest("button") : null;
+          if (!b) return;
+          var al = b.getAttribute("aria-label") || "";
+          var tx = b.textContent.replace(/\s+/g, " ").trim();
+          if (al === "クンと話す" || tx === "クン") currentGuide = "kun";
+          else if (al === "シロと話す" || tx === "シロ") currentGuide = "shiro";
+        }, true);
+        function readShellGuide() {
+          var btns = document.querySelectorAll("aside button[aria-pressed='true']");
+          for (var i = 0; i < btns.length; i++) {
+            var tx = btns[i].textContent.replace(/\s+/g, " ").trim();
+            if (tx === "クン") return "kun";
+            if (tx === "シロ") return "shiro";
+          }
+          return null;
+        }
+        window.addEventListener("message", function (e) {
+          var d = e && e.data;
+          if (!d || (d.type !== "kobo-guide-ack" && d.type !== "kobo-guide-request")) return;
+          if (!openWin || !openWin.el) return;
+          var fr = openWin.el.querySelector("iframe");
+          if (!fr || fr.contentWindow !== e.source) return;
+          if (d.type === "kobo-guide-ack") openWin.el._ackGuide = d.guide;
+          else postGuide(openWin.el);
+        });
+        function postGuide(el) {
+          var fr = el.querySelector("iframe");
+          if (!fr || !fr.contentWindow) return;
+          var key = currentGuide === "shiro" ? "shiro-face-n6v7zakz.jpg" : "kun-face-ncjfx65d.jpg";
+          var face = (window.__IMG && window.__IMG[key]) || null;
+          try { fr.contentWindow.postMessage({ type: "kobo-guide", guide: currentGuide, face: face }, "*"); } catch (e) {}
+        }
         function panelRegion() {
           var tabs = document.querySelectorAll("button");
           var tab = null;
           for (var i = 0; i < tabs.length; i++) {
-            if (TAB_LABELS.indexOf(norm(tabs[i])) >= 0) { tab = tabs[i]; break; }
+            var t = normalizedText(tabs[i]);
+            if (t === "ポートフォリオ" || t === "Webページ作成" || t === "専用アプリ作成" || t === "小規模店舗予約システム") { tab = tabs[i]; break; }
           }
           if (!tab) return null;
           var tabsRow = tab.parentElement;
@@ -107,324 +160,294 @@
           for (var j = 0; j < col.children.length; j++) {
             if (col.children[j] !== tabsRow) { faces = col.children[j]; break; }
           }
-          /* 窓の幅は、左の対話列を含む行全体に合わせる。
-             右パネルだけに開くと、対話を隠した左側が空白の帯として残るため */
-          var row = col.parentElement;
-          var rr = row ? row.getBoundingClientRect() : cr;
-          return { col: col, row: row, faces: faces, left: rr.left, top: tr.bottom, width: rr.width, height: cr.bottom - tr.bottom };
+          return { col: col, faces: faces, left: cr.left, top: tr.bottom, width: cr.width, height: cr.bottom - tr.bottom };
         }
-        function placeWin(w, r) {
-          w.el.style.left = r.left + "px";
-          w.el.style.top = r.top + "px";
-          w.el.style.width = r.width + "px";
-          w.el.style.height = r.height + "px";
+        function placeWin(el, r) {
+          el.style.left = r.left + "px";
+          el.style.top = r.top + "px";
+          el.style.width = r.width + "px";
+          el.style.height = r.height + "px";
         }
-
-        /* ---------- 案内役の受け渡し ---------- */
-        var currentGuide = "kun";
-        document.addEventListener("click", function (e) {
-          var b = e.target && e.target.closest ? e.target.closest("button") : null;
-          if (!b) return;
-          var al = b.getAttribute("aria-label") || "";
-          var tx = norm(b);
-          if (al === "クンと話す" || tx === "クン") currentGuide = "kun";
-          else if (al === "シロと話す" || tx === "シロ") currentGuide = "shiro";
-        }, true);
-        function readShellGuide() {
-          var btns = document.querySelectorAll("aside button[aria-pressed='true']");
-          for (var i = 0; i < btns.length; i++) {
-            var tx = norm(btns[i]);
-            if (tx === "クン") return "kun";
-            if (tx === "シロ") return "shiro";
-          }
-          return null;
+        function seamBgFor(el) {
+          return (typeof appcOverlay !== "undefined" && el === appcOverlay) ? "#EDF0F4" : "#FAF8F5";
         }
-        function postGuide(w) {
-          if (!w.frame.contentWindow) return;
-          var key = currentGuide === "shiro" ? "shiro-face-n6v7zakz.jpg" : "kun-face-ncjfx65d.jpg";
-          var face = (window.__IMG && window.__IMG[key]) || null;
-          try { w.frame.contentWindow.postMessage({ type: "kobo-guide", guide: currentGuide, face: face }, "*"); } catch (e) {}
+        var kunGuardTimer = null;
+        function kunLayerEls(){
+          var els = [];
+          var layer = document.querySelector("div.fixed.z-40");
+          if (layer) els.push(layer);
+          /* 殻には対話レイヤーの写しがもう1つある（section.kun-layer）。
+             これは親の visibility:hidden を自身の指定で突き抜けて表示されるため、個別に隠す対象へ入れる */
+          document.querySelectorAll("section.kun-layer").forEach(function (el) { if (els.indexOf(el) < 0) els.push(el); });
+          return els;
         }
-        window.addEventListener("message", function (e) {
-          var d = e && e.data;
-          if (!d || (d.type !== "kobo-guide-ack" && d.type !== "kobo-guide-request")) return;
-          if (!openW) return;
-          if (openW.w.frame.contentWindow !== e.source) return;
-          if (d.type === "kobo-guide-ack") openW.w.el._ackGuide = d.guide;
-          else postGuide(openW.w);
-        });
-        /* 窓が開いている間だけ、案内役の追随を確認し続ける（受領確認が今の選択と違う間は送り直す） */
-        var guideTimer = null;
-        function startGuideSync(w) {
-          stopGuideSync();
-          guideTimer = setInterval(function () {
+        function hideKunLayer(){
+          kunHiddenEls = kunLayerEls();
+          kunHiddenEls.forEach(function (el) { el.style.visibility = "hidden"; });
+          /* 窓が開いている間は見張る：殻の再描画で隠す指定が外れたり要素が差し替わっても、隠れた状態に戻す */
+          if (kunGuardTimer) clearInterval(kunGuardTimer);
+          kunGuardTimer = setInterval(function () {
+            kunLayerEls().forEach(function (el) { if (el.style.visibility !== "hidden") el.style.visibility = "hidden"; });
+            /* 案内役の追随：殻の選択を読み直し、窓側の受領確認が今の選択と違う間は送り直す */
             var sg = readShellGuide();
             if (sg && sg !== currentGuide) currentGuide = sg;
-            if (w.el._ackGuide !== currentGuide) postGuide(w);
+            if (openWin && openWin.el && openWin.el._ackGuide !== currentGuide) postGuide(openWin.el);
           }, 300);
         }
-        function stopGuideSync() { if (guideTimer) { clearInterval(guideTimer); guideTimer = null; } }
-
-        /* ---------- 開閉（フリップの二拍） ---------- */
-        var openW = null;   /* { w, faces, col } 今開いている窓 */
-        var transId = 0;    /* 遷移の世代。古い後片付けが新しい遷移を壊さないための印 */
-        function setSeamBg(w, col, on, row) {
-          document.documentElement.style.background = on ? w.bg : "";
-          document.body.style.background = on ? w.bg : "";
-          document.body.classList.toggle("seam-persp", on);
-          if (col) { col.style.perspective = on ? "1400px" : ""; col.style.background = on ? w.bg : ""; }
-          if (row) row.style.background = on ? w.bg : "";
-          w.el.style.background = on ? w.bg : "";
+        function restoreKunLayer(){
+          if (kunGuardTimer) { clearInterval(kunGuardTimer); kunGuardTimer = null; }
+          kunHiddenEls.forEach(function (el) { el.style.visibility = ""; });
+          kunLayerEls().forEach(function (el) { el.style.visibility = ""; });
+          kunHiddenEls = [];
         }
-        function flipAnim(el, from, to, dur, easing) {
-          if (!el) return null;
-          el.style.backfaceVisibility = "hidden";
-          try {
-            return el.animate(
-              [{ transform: "rotateY(" + from + "deg)" }, { transform: "rotateY(" + to + "deg)" }],
-              { duration: dur, easing: easing, fill: "forwards" });
-          } catch (e) { return null; }
-        }
-        function afterAnim(anim, fallbackMs, fn) {
-          var done = false;
-          function once() { if (!done) { done = true; fn(); } }
-          if (anim && anim.finished) anim.finished.then(once, once);
-          setTimeout(once, fallbackMs);
-        }
-        /* ポートフォリオのヘッダーのリンク（About/Works/Contact）は、窓が開いている間は出さない */
-        function setHeaderNav(hidden) {
-          Array.prototype.forEach.call(document.querySelectorAll("button"), function (b) {
-            var t = (b.textContent || "").replace(/\s+/g, " ").trim();
-            if (t === "About" || t === "Works" || t === "Contact") b.style.display = hidden ? "none" : "";
-          });
-        }
-        function openWindow(w) {
-          if (openW && openW.w === w) return;
+        function seamOpen(el) {
+          el._ackGuide = null;
           if (!preTabLabel) preTabLabel = selectedTabLabel();
-          if (openW) { closeWindow(openW.w, function () { openWindow(w); }); return; }
-          var id = ++transId;
+          setHeaderNav(true);
+          hideKunLayer();
+          var seamBg = seamBgFor(el);
           var r = panelRegion();
-          if (r) placeWin(w, r);
-          else { w.el.style.left = "0"; w.el.style.top = "0"; w.el.style.width = "100%"; w.el.style.height = "100%"; }
+          if (r) placeWin(el, r);
+          else { el.style.left = "0"; el.style.top = "0"; el.style.width = "100%"; el.style.height = "100%"; }
           var faces = r && r.faces;
           var col = r && r.col;
-          var row = r && r.row;
-          w.el._ackGuide = null;
-          var off = 0;
-          if (col && row) { try { off = Math.max(0, Math.round(col.getBoundingClientRect().left - row.getBoundingClientRect().left)); } catch (e) {} }
-          openW = { w: w, faces: faces, col: col, row: row, off: off };
-          setHeaderNav(true);
+          postGuide(el);
+          document.body.classList.add("seam-persp");
+          document.documentElement.style.background = seamBg;
+          document.body.style.background = seamBg;
+          document.documentElement.classList.add("seam-active");
           document.documentElement.classList.add("win-open");
-          startGuideSync(w);
-          postGuide(w);
-          setSeamBg(w, col, true, row);
-          if (faces) faces.style.background = w.bg;
-          /* 拍1：既存画面が真ん中を軸に回って退く。回転は WAAPI で回す
-             （既存画面は殻の要素で、切り替えのたびに class が書き換わり CSS アニメーションが消えるため） */
-          /* 窓の箱は回さない。拍1は既存画面（右の領域）が回って退くだけ */
-          var outAnim = flipAnim(faces, 0, 88, 260, "ease-in");
-          w._outAnim = outAnim;
-          afterAnim(outAnim, 320, function () {
-            if (id !== transId) return;
+          if (col) { col.style.perspective = "1400px"; col.style.background = seamBg; }
+          el.style.background = seamBg;
+          if (faces) faces.style.background = seamBg;
+          openWin = { el: el, faces: faces, col: col };
+          /* 退く面の回転は WAAPI で回す。既存画面は殻（React）の要素で、切り替えのたびに
+             class が書き換えられて CSS アニメーションが消える／再起動するため、class に頼らない */
+          var outAnim = null;
+          if (faces) {
+            faces.style.backfaceVisibility = "hidden";
+            try { outAnim = faces.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(88deg)" }], { duration: 260, easing: "ease-in", fill: "forwards" }); } catch (e) {}
+          }
+          setTimeout(function () {
+            el.style.visibility = "visible";
+            el.style.pointerEvents = "auto";
+            postGuide(el);
+            el.classList.add("sheet-in");
             if (faces) faces.style.visibility = "hidden";
-            /* 拍2：左の対話の枠は残したまま、右側だけが回って入る。
-               箱は回さず、iframe を右の領域だけに切り抜いて、その領域の真ん中を軸に回す。
-               左の領域は箱の地の色が枠として残る */
-            w.el.style.clipPath = "";
-            w.el.style.transform = "";
-            w.el.style.visibility = "visible";
-            w.el.style.opacity = "1";
-            w.el.style.pointerEvents = "auto";
-            var fr = w.frame;
-            var off2 = openW ? openW.off : 0;
-            w.el.style.perspective = "1400px";
-            fr.style.clipPath = "inset(0 0 0 " + off2 + "px)";
-            fr.style.transformOrigin = (off2 + Math.max(0, (w.el.clientWidth - off2) / 2)) + "px 50%";
-            var inA = flipAnim(fr, -88, 0, 300, "ease-out");
-            postGuide(w);
-            afterAnim(inA, 360, function () {
-              if (id !== transId) return;
-              if (inA) { try { inA.cancel(); } catch (e) {} }
-              fr.style.clipPath = "";
-              fr.style.transform = "";
-              fr.style.transformOrigin = "";
-              w.el.style.perspective = "";
-              if (faces) faces.style.background = "";
-              setSeamBg(w, col, false, row);
-            });
-          });
-        }
-        function closeWindow(w, next) {
-          if (!openW || openW.w !== w) { if (next) next(); return; }
-          var id = ++transId;
-          var faces = openW.faces;
-          var col = openW.col;
-          var row = openW.row;
-          setSeamBg(w, col, true, row);
-          if (faces) faces.style.background = w.bg;
-          /* 白対策：拍1の間、既存画面を窓の裏で先に描画させておく */
-          if (faces) { faces.style.visibility = "visible"; faces.style.clipPath = "inset(0 0 0 100%)"; }
-          /* 拍1：左の対話の枠は残したまま、右側だけが逆向きに回って退く */
-          var fr2 = w.frame;
-          var off3 = openW.off || 0;
-          w.el.style.perspective = "1400px";
-          fr2.style.clipPath = "inset(0 0 0 " + off3 + "px)";
-          fr2.style.transformOrigin = (off3 + Math.max(0, (w.el.clientWidth - off3) / 2)) + "px 50%";
-          var outA = flipAnim(fr2, 0, 88, 260, "ease-in");
-          afterAnim(outA, 320, function () {
-            if (id !== transId) return;
-            if (outA) { try { outA.cancel(); } catch (e) {} }
-            fr2.style.clipPath = "";
-            fr2.style.transform = "";
-            fr2.style.transformOrigin = "";
-            w.el.style.perspective = "";
-            w.el.style.opacity = "0";
-            w.el.style.pointerEvents = "none";
-            /* 拍2：既存画面が逆向きに回って戻る */
-            if (w._outAnim) { try { w._outAnim.cancel(); } catch (e) {} w._outAnim = null; }
-            if (faces) { faces.style.visibility = "visible"; faces.style.clipPath = ""; }
-            var inAnim = flipAnim(faces, 88, 0, 300, "ease-out");
-            afterAnim(inAnim, 360, function () {
-              if (id !== transId) return;
-              if (inAnim) { try { inAnim.cancel(); } catch (e) {} }
-              if (faces) { faces.style.transform = ""; faces.style.backfaceVisibility = ""; faces.style.background = ""; }
-              setSeamBg(w, col, false, row);
-              document.documentElement.classList.remove("win-open");
-              stopGuideSync();
-              openW = null;
-              if (!next) setHeaderNav(false);
-              if (!next) {
-                if (restoreTab && preTabLabel && selectedTabLabel() !== preTabLabel) syncTabSelection(preTabLabel);
-                restoreTab = false;
-                preTabLabel = null;
-              }
-              if (next) next();
-            });
+            setTimeout(function () {
+              el.classList.remove("sheet-in");
+              el.style.background = "";
+              if (outAnim) { try { outAnim.cancel(); } catch (e) {} outAnim = null; }
+              if (faces) { faces.style.background = ""; faces.style.backfaceVisibility = ""; }
+              document.body.classList.remove("seam-persp");
+              document.documentElement.style.background = "";
+              document.body.style.background = "";
+              document.documentElement.classList.remove("seam-active");
+              if (col) { col.style.perspective = ""; col.style.background = ""; }
+            }, 320);
           }, 260);
         }
+        function seamClose(el) {
+          var seamBg = seamBgFor(el);
+          var faces = openWin && openWin.el === el ? openWin.faces : null;
+          var col = openWin && openWin.el === el ? openWin.col : null;
+          document.body.classList.add("seam-persp");
+          document.documentElement.style.background = seamBg;
+          document.body.style.background = seamBg;
+          document.documentElement.classList.add("seam-active");
+          if (col) { col.style.perspective = "1400px"; col.style.background = seamBg; }
+          el.style.background = seamBg;
+          if (faces) faces.style.background = seamBg;
+          el.classList.add("sheet-out-r");
+          var inAnim = null;
+          setTimeout(function () {
+            if (faces) {
+              faces.style.visibility = "visible";
+              faces.style.backfaceVisibility = "hidden";
+              try { inAnim = faces.animate([{ transform: "rotateY(88deg)" }, { transform: "rotateY(0deg)" }], { duration: 300, easing: "ease-out", fill: "forwards" }); } catch (e) {}
+            }
+            setTimeout(function () {
+              el.classList.remove("sheet-out-r");
+              el.style.visibility = "hidden";
+              el.style.pointerEvents = "none";
+              restoreKunLayer();
+              setHeaderNav(false);
+              if (restoreTab && preTabLabel && selectedTabLabel() !== preTabLabel) syncTabSelection(preTabLabel);
+              restoreTab = false;
+              preTabLabel = null;
+              if (openWin && openWin.el === el) openWin = null;
+              el.style.background = "";
+              if (inAnim) { try { inAnim.cancel(); } catch (e) {} inAnim = null; }
+              if (faces) { faces.style.background = ""; faces.style.backfaceVisibility = ""; }
+              document.body.classList.remove("seam-persp");
+              document.documentElement.style.background = "";
+              document.body.style.background = "";
+              document.documentElement.classList.remove("win-open");
+              document.documentElement.classList.remove("seam-active");
+              if (col) { col.style.perspective = ""; col.style.background = ""; }
+            }, 320);
+          }, 235);
+        }
         window.addEventListener("resize", function () {
-          if (!openW) return;
+          if (!openWin) return;
           var r = panelRegion();
-          if (r) placeWin(openW.w, r);
+          if (r) placeWin(openWin.el, r);
         });
-
-        /* ---------- 入口の検出 ---------- */
-        function isWebEntryText(text) {
-          return text.indexOf("ホームページを作りたい") === 0 || text === "Webページ作成" || text === "ウェブページ作成";
+        function openWeb5000(query) {
+          var src = "./web5000/index.html" + (query || "");
+          if (frame.getAttribute("src") !== src) frame.setAttribute("src", src);
+          seamOpen(overlay);
         }
+        function closeWeb5000() {
+          restoreTab = true;
+          seamClose(overlay);
+        }
+        document.getElementById("web5000-close").addEventListener("click", closeWeb5000);
+        // 窓の中身は先に読み込んでおく。開いた瞬間に白い空白が出ないようにするため。
+        if (!frame.getAttribute("src")) frame.setAttribute("src", "./web5000/index.html");
+        var appcOverlay = document.getElementById("appc-overlay");
+        var appcFrame = document.getElementById("appc-frame");
+        function openAppc() {
+          if (!appcFrame.getAttribute("src")) appcFrame.setAttribute("src", "./appc/index.html");
+          seamOpen(appcOverlay);
+        }
+        function closeAppc() { restoreTab = true; seamClose(appcOverlay); }
+        document.getElementById("appc-close").addEventListener("click", closeAppc);
+        if (!appcFrame.getAttribute("src")) appcFrame.setAttribute("src", "./appc/index.html");
         function isAppEntryText(text) {
-          return text.indexOf("記録や管理に使うアプリを作りたい") === 0 || text === "専用アプリ作成";
+          return text.indexOf("記録や管理に使うアプリを作りたい") === 0 ||
+            text === "専用アプリ作成";
         }
-        function entryButton(node, matcher) {
+        function findAppEntryButton(node) {
           if (!node || node.nodeType !== 1) return null;
           var btn = node.closest ? node.closest("button, a, [role='button']") : null;
-          return btn && matcher(norm(btn)) ? btn : null;
+          if (btn && isAppEntryText(normalizedText(btn))) return btn;
+          return null;
         }
+
+        // 試作Aはコンパイル済みバンドルなので、ルート側でAの描画を観察し、
+        // 対話の選択肢ボタンを文言ベースで検出して入口にする。
+        function normalizedText(el) {
+          return (el.textContent || "").replace(/\s+/g, " ").trim();
+        }
+        function isWebEntryText(text) {
+          return text === "ホームページを作りたい" ||
+            text.indexOf("ホームページを作りたい") === 0 ||
+            text === "Webページ作成" ||
+            text === "ウェブページ作成";
+        }
+        function findEntryButton(node) {
+          if (!node || node.nodeType !== 1) return null;
+          var btn = node.closest ? node.closest("button, a, [role='button']") : null;
+          if (btn && isWebEntryText(normalizedText(btn))) return btn;
+          return null;
+        }
+        // Aの描画を観察して、入口になるボタンへ目印を付ける（検出は文言ベース）。
+        function tagEntryButtons(root) {
+          var scope = root && root.querySelectorAll ? root : document;
+          var buttons = scope.querySelectorAll("button, a, [role='button']");
+          for (var i = 0; i < buttons.length; i++) {
+            if (isWebEntryText(normalizedText(buttons[i]))) {
+              buttons[i].setAttribute("data-web5000-entry", "1");
+            }
+          }
+        }
+        var observer = new MutationObserver(function (mutations) {
+          for (var i = 0; i < mutations.length; i++) {
+            for (var j = 0; j < mutations[i].addedNodes.length; j++) {
+              var n = mutations[i].addedNodes[j];
+              if (n.nodeType === 1) {
+                if (isWebEntryText(normalizedText(n)) && n.closest && n.closest("button, a, [role='button']")) {
+                  n.closest("button, a, [role='button']").setAttribute("data-web5000-entry", "1");
+                }
+                tagEntryButtons(n);
+              }
+            }
+          }
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+        tagEntryButtons(document);
+
+        // 対話の中の「ホームページを作りたい」／右タブ「Webページ作成」のクリックを入口にする。
+        // A側の状態は進めずにオーバーレイを開くので、閉じれば元の対話画面にそのまま戻れる。
+        // 料金の詳細（ホームページ）にある「このプランで進める」も、Webの入口にする。
+        // A側のWeb作成フローには進めず、web5000（試作B）を開く（内部で競合させない）。
+        // 押されたのが右の表示タブ行のボタンかどうか（タブ行には4つの話題が並ぶ）
         function isTabButton(btn) {
           if (!btn || !btn.parentElement) return false;
+          var labels = ["ポートフォリオ", "Webページ作成", "専用アプリ作成", "小規模店舗予約システム"];
           var found = 0;
           var bs = btn.parentElement.querySelectorAll("button");
-          for (var i = 0; i < bs.length; i++) { if (TAB_LABELS.indexOf(norm(bs[i])) >= 0) found++; }
-          return found >= 3;
-        }
-        var preTabLabel = null;
-        var restoreTab = false;
-        function selectedTabLabel() {
-          var bs = document.querySelectorAll("button");
           for (var i = 0; i < bs.length; i++) {
-            if (!isTabButton(bs[i])) continue;
-            var t = norm(bs[i]);
-            if (TAB_LABELS.indexOf(t) < 0) continue;
-            if (bs[i].getAttribute("aria-selected") === "true" || bs[i].getAttribute("aria-pressed") === "true") return t;
+            if (labels.indexOf(normalizedText(bs[i])) >= 0) found++;
           }
-          return null;
+          return found >= 3;
         }
         function syncTabSelection(topicText) {
           var bs = document.querySelectorAll("button");
           for (var i = 0; i < bs.length; i++) {
-            if (norm(bs[i]) === topicText && isTabButton(bs[i])) { bs[i].click(); return; }
+            if (normalizedText(bs[i]) === topicText && isTabButton(bs[i])) { bs[i].click(); return; }
           }
-        }
-        /* 料金の詳細から来た時は、プランを引き継ぐ */
-        function webPlanQuery(node) {
-          var host = node && node.closest ? node.closest('[id^="price-web-"]') : null;
-          if (host) {
-            if (host.id === "price-web-publish") return "?plan=p5000";
-            if (host.id === "price-web-support") return "?plan=p10000";
-            if (host.id === "price-web-selfedit") return "?plan=p50000";
-            if (host.id === "price-web-full") return "?plan=p50000&support=1";
-            return "";
-          }
-          var btn = node && node.closest ? node.closest("button, a, [role='button']") : null;
-          var el = btn, depth = 0;
-          while (el && depth < 4) {
-            var t = norm(el);
-            if (t.length < 220) {
-              if (t.indexOf("55,000円") >= 0) return "?plan=p50000&support=1";
-              if (t.indexOf("50,000円") >= 0) return "?plan=p50000";
-              if (t.indexOf("10,000円") >= 0) return "?plan=p10000";
-              if (t.indexOf("5,000円") >= 0) return "?plan=p5000";
-            }
-            el = el.parentElement; depth++;
-          }
-          return "";
         }
         function isWebPlanStart(node) {
           var btn = node && node.closest ? node.closest("button, a, [role='button']") : null;
-          if (!btn || norm(btn) !== "このプランで進める") return false;
+          if (!btn || normalizedText(btn) !== "このプランで進める") return false;
           if (btn.closest && btn.closest('[id^="price-web-"]')) return true;
           if (btn.closest && (btn.closest('[id^="price-app-"]') || btn.closest('[id^="price-reservation"]'))) return false;
           var el = btn, depth = 0;
           while (el && depth < 12) {
-            var t = norm(el);
+            var t = normalizedText(el);
             if (t.indexOf("アプリの料金") >= 0 || t.indexOf("予約システムの料金") >= 0) return false;
             if (t.indexOf("ホームページの料金") >= 0 && t.length < 6000) return true;
             el = el.parentElement; depth++;
           }
           return false;
         }
-        function openWeb(query) {
-          var src = "./web5000/index.html" + (query || "");
-          if (webWin.frame.getAttribute("src") !== src) webWin.frame.setAttribute("src", src);
-          openWindow(webWin);
-        }
-
         document.addEventListener("click", function (ev) {
-          var target = ev.target;
-          /* 窓が開いている間 */
-          if (openW) {
-            if (openW.w.el.contains(target)) return;
-            var tbtn = target.closest ? target.closest("button, a, [role='button']") : null;
-            var tt = tbtn ? norm(tbtn) : "";
-            if (TAB_LABELS.indexOf(tt) >= 0 && isTabButton(tbtn)) {
-              var cur = openW.w;
-              var want = tt === "Webページ作成" || tt === "ウェブページ作成" ? webWin : tt === "専用アプリ作成" ? appWin : null;
-              if (want === cur) return;
-              if (want) { closeWindow(cur, function () { openWindow(want); }); return; }
-              closeWindow(cur);   /* ポートフォリオ／予約のタブは、窓を閉じて殻の切り替えを通す */
+          // 窓が開いている時に上のタブが押されたら、窓の扱いを先に決める。
+          if (openWin && !openWin.el.contains(ev.target)) {
+            var tbtn = ev.target.closest ? ev.target.closest("button, a, [role='button']") : null;
+            var tt = tbtn ? normalizedText(tbtn) : "";
+            var isTab = tt === "ポートフォリオ" || tt === "Webページ作成" || tt === "ウェブページ作成" || tt === "専用アプリ作成" || tt === "小規模店舗予約システム";
+            if (isTab) {
+              var cur = openWin.el;
+              var wantWeb = tt === "Webページ作成" || tt === "ウェブページ作成";
+              if ((wantWeb && cur === overlay) || (tt === "専用アプリ作成" && cur === appcOverlay)) return;
+              if (wantWeb || tt === "専用アプリ作成") {
+                seamClose(cur);
+                if (wantWeb) setTimeout(function () { openWeb5000(""); }, 620);
+                else setTimeout(openAppc, 620);
+                return;
+              }
+              // ポートフォリオ／予約のタブは、窓を閉じるだけにしてA側の切り替えはそのまま通す。
+              seamClose(cur);
               return;
             }
-            return;
           }
-          /* 窓が開いていない時：入口のボタン・タブ・料金の「このプランで進める」 */
-          var abtn = entryButton(target, isAppEntryText);
+          if (overlay.style.visibility === "visible" && overlay.contains(ev.target)) return;
+          if (appcOverlay.style.visibility === "visible" && appcOverlay.contains(ev.target)) return;
+          var abtn = findAppEntryButton(ev.target);
           if (abtn) {
             var aTab = isTabButton(abtn);
             ev.preventDefault();
-            if (!aTab) { ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); }
-            openWindow(appWin);
+            if (!aTab) {
+              ev.stopPropagation();
+              if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+            }
+            openAppc();
             if (!aTab) syncTabSelection("専用アプリ作成");
             return;
           }
-          var wbtn = entryButton(target, isWebEntryText);
-          if (wbtn || isWebPlanStart(target)) {
-            var wTab = wbtn ? isTabButton(wbtn) : false;
-            ev.preventDefault();
-            if (!wTab) { ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); }
-            openWeb(wbtn ? "" : webPlanQuery(target));
-            if (wbtn && !wTab) syncTabSelection("Webページ作成");
-            return;
+          var btn = findEntryButton(ev.target);
+          if (!btn && !isWebPlanStart(ev.target)) return;
+          var wTab = btn ? isTabButton(btn) : false;
+          ev.preventDefault();
+          if (!wTab) {
+            ev.stopPropagation();
+            if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
           }
+          openWeb5000(btn ? "" : webPlanQuery(ev.target));
+          if (btn && !wTab) syncTabSelection("Webページ作成");
         }, true);
       })();
     </script>
