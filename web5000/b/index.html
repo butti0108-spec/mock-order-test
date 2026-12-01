@@ -1666,7 +1666,9 @@
               <div class="menu-dock" id="menuDock" hidden>
                 <div class="menu-dock-body" id="menuDockBody"></div>
               </div>
-              <div class="free-bar" id="freeBox">
+              <!-- 自由入力「聞きたいことを書く」は停止中（2026-12-01 本人決定：機能していないため）。
+                   入力・照合のコードは消さず眠らせる。ボタンは出さず、到達不能にする -->
+              <div class="free-bar" id="freeBox" hidden>
                 <button type="button" class="free-open-btn" id="freeOpenBtn"><span class="free-open-pen" aria-hidden="true">✎</span>聞きたいことを書く</button>
               </div>
               <div class="play-view" id="playView" hidden></div>
@@ -3647,6 +3649,9 @@
       function updateFreeBox(){
         var fb = document.getElementById("freeBox");
         if (!fb) return;
+        /* 停止中（2026-12-01）：自由入力は出さない。以下の表示判定は眠らせて残す */
+        fb.hidden = true;
+        return;
         var pv = document.getElementById("playView");
         var playing = pv && !pv.hidden;
         /* 色を決める場面（見本の全体表示・色の設定）では、その場に要る操作を
