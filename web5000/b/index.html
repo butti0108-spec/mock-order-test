@@ -1935,7 +1935,7 @@
                   <div class="sum-consult">
                     <h3>この内容で、お支払いに進みますか？</h3>
                     <button type="button" class="btn btn-orange" id="sumPayBtn">この金額で決済する</button>
-                    <p>お支払いは、Stripe（ストライプ）の決済画面で進みます。このページでカード情報を扱うことはありません。進む前に、上の項目はいつでも取り消せます。</p>
+                    <p>お支払いは、Stripe（ストライプ）の決済画面で進みます。このページでカード情報を扱うことはありません。<span id="payCancelSpan">進む前に、上の項目はいつでも取り消せます。</span></p>
                     <p>変えたいところがある時は、左の<span class="gname">クン</span>が聞きますので、そのまま伝えてください。直した内容は、この画面にその場で反映されます。</p>
                     <p class="sum-consult-note">先に確認したいことがあれば、<button type="button" class="sum-consult-link" id="sumConsultBtn">こちらから日程を調整できます</button>。</p>
                   </div>
@@ -5216,10 +5216,32 @@
         });
         return lines;
       }
+      function refreshOptionsControlIfShown(){
+        if (document.getElementById("optDone")) renderOptionsControl();
+      }
+      function applyCancelWording(hasCancelable){
+        var fh = document.querySelector("#faceSummary .fh-note");
+        if (fh) fh.innerHTML = hasCancelable
+          ? '決まった内容と金額です。付けた項目は「取り消す」で外せて、左の<span class="gname">クン</span>への相談でも変えられます。'
+          : '決まった内容と金額です。変えたいところは、左の<span class="gname">クン</span>への相談で変えられます。';
+        var lead = document.querySelector("#faceSummary .sum-lead");
+        if (lead) lead.textContent = hasCancelable
+          ? "いま決まっている金額と、あなたの希望です。お支払いの前に、付けた項目があれば「取り消す」で外せます。外すと、合計がその場で下がります。"
+          : "いま決まっている金額と、あなたの希望です。お支払いの前に、内容をご確認ください。";
+        var tn = document.querySelector("#faceSummary .sum-total-note");
+        if (tn) tn.innerHTML = hasCancelable
+          ? '上の「お支払いの内容」を合わせた金額です。付けた項目を「取り消す」と、その金額がその場で引かれます。左の<span class="gname">クン</span>との対話で変えた時も、この合計にその場で反映されます。'
+          : '上の「お支払いの内容」を合わせた金額です。左の<span class="gname">クン</span>との対話で変えた時も、この合計にその場で反映されます。';
+        var pcs = document.getElementById("payCancelSpan");
+        if (pcs) pcs.textContent = hasCancelable ? "進む前に、上の項目はいつでも取り消せます。" : "進む前に、左のクンとの対話で内容を見直すこともできます。";
+        var pb = document.getElementById("payBack");
+        if (pb) pb.textContent = hasCancelable ? "← 内容の確認に戻る（取り消しもできます）" : "← 内容の確認に戻る";
+      }
       function renderSummary(){
         var t = calcTotal();
         var scBox = document.getElementById("sumConfirm");
         if (scBox){ scBox.hidden = true; scBox.innerHTML = ""; }
+        applyCancelWording(payLines().some(function(l){ return l.kind !== "base" && l.kind !== "info"; }));
         document.getElementById("sumPayList").innerHTML = payLines().map(function(l){
           var action = l.kind === "base"
             ? '<span class="pl-tag">土台</span>'
@@ -5549,6 +5571,7 @@
           cancelledName = OPTIONS[id] ? OPTIONS[id].name : "";
         }
         renderSummary();
+        refreshOptionsControlIfShown();
         var t = calcTotal();
         if (cancelledName){
           addDone("取り消した", cancelledName);
@@ -5580,6 +5603,7 @@
         state.selfEditOff = true;   /* プランは50,000円のまま、編集画面の永久使い放題だけを外す。色・内容・他の項目には触らない */
         if (box){ box.hidden = true; box.innerHTML = ""; }
         renderSummary();
+        refreshOptionsControlIfShown();
         var t = calcTotal();
         addDone("取り消した", "編集画面の永久使い放題（45,000円お安くなりました）");
         addKun(["「編集画面の永久使い放題」を取り消したよ、ワンッ！",

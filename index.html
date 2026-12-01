@@ -136,19 +136,31 @@
         function seamBgFor(el) {
           return (typeof appcOverlay !== "undefined" && el === appcOverlay) ? "#EDF0F4" : "#FAF8F5";
         }
-        function hideKunLayer(){
-          kunHiddenEls = [];
+        var kunGuardTimer = null;
+        function kunLayerEls(){
+          var els = [];
           var layer = document.querySelector("div.fixed.z-40");
-          if (layer) kunHiddenEls.push(layer);
+          if (layer) els.push(layer);
           var r = panelRegion();
           if (r && r.col && r.col.parentElement) {
             var sib = r.col.parentElement.querySelector(":scope > aside");
-            if (sib && kunHiddenEls.indexOf(sib) < 0) kunHiddenEls.push(sib);
+            if (sib && els.indexOf(sib) < 0) els.push(sib);
           }
+          return els;
+        }
+        function hideKunLayer(){
+          kunHiddenEls = kunLayerEls();
           kunHiddenEls.forEach(function (el) { el.style.visibility = "hidden"; });
+          /* 窓が開いている間は見張る：殻の再描画で隠す指定が外れたり要素が差し替わっても、隠れた状態に戻す */
+          if (kunGuardTimer) clearInterval(kunGuardTimer);
+          kunGuardTimer = setInterval(function () {
+            kunLayerEls().forEach(function (el) { if (el.style.visibility !== "hidden") el.style.visibility = "hidden"; });
+          }, 300);
         }
         function restoreKunLayer(){
+          if (kunGuardTimer) { clearInterval(kunGuardTimer); kunGuardTimer = null; }
           kunHiddenEls.forEach(function (el) { el.style.visibility = ""; });
+          kunLayerEls().forEach(function (el) { el.style.visibility = ""; });
           kunHiddenEls = [];
         }
         function seamOpen(el) {
