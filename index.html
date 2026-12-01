@@ -16,24 +16,81 @@
       data-generated-space-slug="potohuorio-kunan-nei-huro-bao-cun-dekiruban"
     ></div>
 
-    <!-- リハーサル側の加工（試作A本体には無い）：Web（5,000円）の流れは試作B v126 を埋め込みで出す。
-         B本体のファイルには手を入れず、色だけ web5000/index.html 側から #C67C2E に上書きする。 -->
-    <button id="web5000-open" type="button" style="position:fixed;right:12px;bottom:12px;z-index:9998;min-height:52px;padding:10px 18px;border:0;border-radius:999px;background:#C67C2E;color:#fff;font-size:16px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;">Webページ作成（5,000円）をはじめる</button>
+    <!-- リハーサル側の加工（試作A本体には無い）：Web（5,000円）の流れへの入口は対話の中に置く。
+         入口画面（案内役を選ぶ画面）には何も出さない。試作Aの対話で
+         「ホームページを作りたい」を選んだ時（右の表示タブ「Webページ作成」を押した時も同じ）に、
+         web5000/index.html を全画面オーバーレイで開く。web5000 の中身には触らない。 -->
     <div id="web5000-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#FAF8F5;">
-      <button id="web5000-close" type="button" aria-label="閉じる" style="position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;border:1px solid #E5DED3;border-radius:999px;background:#fff;color:#2E2A26;font-size:20px;cursor:pointer;">×</button>
+      <button id="web5000-close" type="button" style="position:absolute;top:8px;right:8px;z-index:2;min-height:44px;padding:8px 16px;border:1px solid #E5DED3;border-radius:999px;background:#fff;color:#2E2A26;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);">対話に戻る（閉じる）</button>
       <iframe id="web5000-frame" title="Webページ作成（5,000円）の流れ" style="display:block;width:100%;height:100%;border:0;"></iframe>
     </div>
     <script>
       (function () {
         var overlay = document.getElementById("web5000-overlay");
         var frame = document.getElementById("web5000-frame");
-        document.getElementById("web5000-open").addEventListener("click", function () {
+        function openWeb5000() {
           if (!frame.getAttribute("src")) frame.setAttribute("src", "./web5000/index.html");
           overlay.style.display = "block";
-        });
-        document.getElementById("web5000-close").addEventListener("click", function () {
+        }
+        function closeWeb5000() {
           overlay.style.display = "none";
+        }
+        document.getElementById("web5000-close").addEventListener("click", closeWeb5000);
+
+        // 試作Aはコンパイル済みバンドルなので、ルート側でAの描画を観察し、
+        // 対話の選択肢ボタンを文言ベースで検出して入口にする。
+        function normalizedText(el) {
+          return (el.textContent || "").replace(/\s+/g, " ").trim();
+        }
+        function isWebEntryText(text) {
+          return text === "ホームページを作りたい" ||
+            text.indexOf("ホームページを作りたい") === 0 ||
+            text === "Webページ作成" ||
+            text === "ウェブページ作成";
+        }
+        function findEntryButton(node) {
+          if (!node || node.nodeType !== 1) return null;
+          var btn = node.closest ? node.closest("button, a, [role='button']") : null;
+          if (btn && isWebEntryText(normalizedText(btn))) return btn;
+          return null;
+        }
+        // Aの描画を観察して、入口になるボタンへ目印を付ける（検出は文言ベース）。
+        function tagEntryButtons(root) {
+          var scope = root && root.querySelectorAll ? root : document;
+          var buttons = scope.querySelectorAll("button, a, [role='button']");
+          for (var i = 0; i < buttons.length; i++) {
+            if (isWebEntryText(normalizedText(buttons[i]))) {
+              buttons[i].setAttribute("data-web5000-entry", "1");
+            }
+          }
+        }
+        var observer = new MutationObserver(function (mutations) {
+          for (var i = 0; i < mutations.length; i++) {
+            for (var j = 0; j < mutations[i].addedNodes.length; j++) {
+              var n = mutations[i].addedNodes[j];
+              if (n.nodeType === 1) {
+                if (isWebEntryText(normalizedText(n)) && n.closest && n.closest("button, a, [role='button']")) {
+                  n.closest("button, a, [role='button']").setAttribute("data-web5000-entry", "1");
+                }
+                tagEntryButtons(n);
+              }
+            }
+          }
         });
+        observer.observe(document.body, { childList: true, subtree: true });
+        tagEntryButtons(document);
+
+        // 対話の中の「ホームページを作りたい」／右タブ「Webページ作成」のクリックを入口にする。
+        // A側の状態は進めずにオーバーレイを開くので、閉じれば元の対話画面にそのまま戻れる。
+        document.addEventListener("click", function (ev) {
+          if (overlay.style.display !== "none" && overlay.contains(ev.target)) return;
+          var btn = findEntryButton(ev.target);
+          if (!btn) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+          openWeb5000();
+        }, true);
       })();
     </script>
   </body>
