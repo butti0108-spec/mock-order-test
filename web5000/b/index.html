@@ -5039,14 +5039,12 @@ header.site-head { display: none !important; }
       /* 履歴（事前対話）から「作りはじめる」を押した時は、履歴の中で
          5,000円で決めた扱いを引き継ぐ。プランを聞き直さず、予告どおり見本選びへ進む */
       function goCreateFromHistory(){
+        /* プランがまだ決まっていない時は、見本選びの前にプランの説明画面を出す
+           （右に料金とオプションの説明、左でプランと独自ドメインの希望を聞く）。
+           説明画面の「このプランで進める」から見本選びへ進む */
         if (!planGateDone && !PRESET && !state.plan){
-          state.plan = "p5000";
-          planGateDone = true;
-          var p = PLANS[state.plan];
-          var row = document.querySelector("#readyPlanRow dd");
-          if (row) row.textContent = p.price + "（税込）・" + p.name;
-          var ex = document.getElementById("readyPlanExplain");
-          if (ex) ex.hidden = true;
+          renderPlanGate();
+          return;
         }
         toSelect();
       }

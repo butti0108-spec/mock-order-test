@@ -744,10 +744,10 @@
     </style>
   <style>/* リハーサル側の加工：お気に入り（星）と自由入力は今夜の決定で止める（試作C正本は無変更） */
 #favOpen,#askOpen,[data-fav-star]{display:none!important}
-/* リハーサル側の加工2（2026-12-02）：対話は殻の左で一本化するため、C側の対話パネルと
-   クンを開くボタンは出さない。テーマカラーはアプリの紺に合わせる。試作C正本は無変更。 */
-#kunPanel,#kunFab{display:none!important}
-.layout{grid-template-columns:minmax(0,1fr)!important}
+/* リハーサル側の加工2（2026-12-02）：テーマカラーはアプリの紺に合わせる。試作C正本は無変更。
+   ※同日、本人の指摘（アプリの所に案内人がいない）を受けて、C側の対話パネルと
+   クンを開くボタンは出す形に戻した（窓が開いている間、殻の対話は隠れているため、
+   窓の中の案内はC側のパネルが担う）。 */
 :root{--bg:#edf0f4;--accent:#33507e;--accent-strong:#122a5c;--accent-soft:#dde5ef;--ink:#1f2a3d;--ink-2:#46536a;--ink-3:#7d879c;--surface:#ffffff;--surface-2:#e8eef6;--line:#c9d4e4;--chat-bg:#122a5c;--chat-bg-2:#1d3a6e;--chat-line:#33507e;--chat-ink:#f2f6fc;--chat-ink-2:#bcccdf;--kun-bubble:#eef3f9;--kun-bubble-ink:#1f2a3d;--user-bubble:#33507e}
 p.kun-lead{color:#122a5c}
 .inline-answer{margin:10px 0 6px}

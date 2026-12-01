@@ -83,6 +83,9 @@
         if (!appWin.frame.getAttribute("src")) appWin.frame.setAttribute("src", "./appc/index.html");
         document.getElementById("web5000-close").addEventListener("click", function () { restoreTab = true; closeWindow(webWin); });
         document.getElementById("appc-close").addEventListener("click", function () { restoreTab = true; closeWindow(appWin); });
+        /* 白対策2：窓は閉じている間も透明のまま描画しておく（visibility で消すと
+           開く瞬間に初回描画が走って白くなるため）。クリックは透過させる */
+        [webWin, appWin].forEach(function (w) { w.el.style.opacity = "0"; w.el.style.visibility = "visible"; });
 
         /* ---------- 右パネルの場所（タブ行の下） ---------- */
         var TAB_LABELS = ["ポートフォリオ", "Webページ作成", "専用アプリ作成", "小規模店舗予約システム"];
@@ -219,6 +222,7 @@
             w.el.style.clipPath = "";
             w.el.style.transform = "";
             w.el.style.visibility = "visible";
+            w.el.style.opacity = "1";
             w.el.style.pointerEvents = "auto";
             w.el.classList.add("sheet-in");
             postGuide(w);
@@ -245,7 +249,7 @@
           setTimeout(function () {
             if (id !== transId) return;
             w.el.classList.remove("sheet-out-r");
-            w.el.style.visibility = "hidden";
+            w.el.style.opacity = "0";
             w.el.style.pointerEvents = "none";
             /* 拍2：既存画面が逆向きに回って戻る */
             if (w._outAnim) { try { w._outAnim.cancel(); } catch (e) {} w._outAnim = null; }
