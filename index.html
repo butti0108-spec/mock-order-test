@@ -8,6 +8,21 @@
          lives outside the space's routes and fails auth. -->
     <link rel="icon" href="data:," />
     <title>ポートフォリオ＋クン案内フロー（保存できる版）</title>
+    <style>
+      /* 入口の切り替えは「ページがめくれる」動きにする（右側の回転と同じ見せ方）。
+         オーバーレイは左端を軸に回って開き、閉じる時は回って戻る。 */
+      #web5000-overlay, #appc-overlay {
+        transform-origin: left center;
+        transform: perspective(1600px) rotateY(-92deg);
+        opacity: 0;
+        transition: transform .62s cubic-bezier(.25,.7,.25,1), opacity .62s ease;
+        will-change: transform;
+      }
+      #web5000-overlay.flip-open, #appc-overlay.flip-open {
+        transform: perspective(1600px) rotateY(0deg);
+        opacity: 1;
+      }
+    </style>
     
   <link rel="stylesheet" crossorigin href="./assets/index-288mkwvj.css"><script src="./assets/img-data-1.js"></script><script src="./assets/img-data-2.js"></script><script src="./assets/img-data-3.js"></script><script src="./assets/img-data-4.js"></script><script src="./assets/img-data-5.js"></script><script src="./assets/img-data-6.js"></script><script src="./assets/local-actions.js"></script><script type="module" crossorigin src="./assets/index-b453xsfy.js"></script></head>
   <body>
@@ -59,22 +74,31 @@
           }
           return "";
         }
+        function flipIn(el, display) {
+          el.style.display = display;
+          void el.offsetWidth;
+          el.classList.add("flip-open");
+        }
+        function flipOut(el) {
+          el.classList.remove("flip-open");
+          setTimeout(function () { el.style.display = "none"; }, 640);
+        }
         function openWeb5000(query) {
           var src = "./web5000/index.html" + (query || "");
           if (frame.getAttribute("src") !== src) frame.setAttribute("src", src);
-          overlay.style.display = "block";
+          flipIn(overlay, "block");
         }
         function closeWeb5000() {
-          overlay.style.display = "none";
+          flipOut(overlay);
         }
         document.getElementById("web5000-close").addEventListener("click", closeWeb5000);
         var appcOverlay = document.getElementById("appc-overlay");
         var appcFrame = document.getElementById("appc-frame");
         function openAppc() {
           if (!appcFrame.getAttribute("src")) appcFrame.setAttribute("src", "./appc/index.html");
-          appcOverlay.style.display = "flex";
+          flipIn(appcOverlay, "flex");
         }
-        function closeAppc() { appcOverlay.style.display = "none"; }
+        function closeAppc() { flipOut(appcOverlay); }
         document.getElementById("appc-close").addEventListener("click", closeAppc);
         function isAppEntryText(text) {
           return text.indexOf("記録や管理に使うアプリを作りたい") === 0 ||
