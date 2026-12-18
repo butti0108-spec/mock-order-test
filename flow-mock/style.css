@@ -21,3 +21,6 @@ table.price td, table.price th { border: 1px solid #999; padding: 8px; text-alig
 nav.mocknav { margin-top: 36px; border-top: 2px solid #999; padding-top: 10px; font-size: 14px; line-height: 2; }
 nav.mocknav .navlabel { font-size: 12px; color: #666; }
 nav.mocknav a { color: #1a3a5c; margin-right: 10px; }
+.box p { line-height: 1.7; margin: 6px 0; }
+.real { font-size: 13px; color: #555; margin: 6px 0 14px; }
+.real a { color: #1a3a5c; }
