@@ -24,3 +24,21 @@ nav.mocknav a { color: #1a3a5c; margin-right: 10px; }
 .box p { line-height: 1.7; margin: 6px 0; }
 .real { font-size: 13px; color: #555; margin: 6px 0 14px; }
 .real a { color: #1a3a5c; }
+
+/* 入口ページ上部専用：無双テンプレート骨格（節ラベル・大きな見出し・番号カード）
+   追加クラスのみ。他ページの表示には影響しない。 */
+.hero { padding: 30px 0 6px; }
+.hero p { line-height: 1.8; }
+.sec { margin: 52px 0; }
+.slabel { font-size: 12px; letter-spacing: .18em; color: #1a3a5c; font-weight: bold; text-transform: uppercase; margin: 0 0 8px; }
+h1.big, h2.big { border-left: none; padding-left: 0; line-height: 1.45; margin: 0 0 16px; }
+h1.big { font-size: 30px; }
+h2.big { font-size: 25px; }
+.sec p { line-height: 1.8; }
+.subh { border-bottom: none; font-size: 15px; margin: 22px 0 6px; color: #1a3a5c; }
+ul.worry { margin: 8px 0 8px 1.2em; padding: 0; line-height: 1.9; }
+.card { border: 2px solid #333; background: #fff; padding: 18px; margin: 14px 0; }
+.card .num { font-size: 24px; font-weight: bold; color: #1a3a5c; }
+.card h3 { border-bottom: none; font-size: 18px; margin: 6px 0 8px; }
+.card p { line-height: 1.8; margin: 6px 0; }
+.card .price-line { font-weight: bold; }
