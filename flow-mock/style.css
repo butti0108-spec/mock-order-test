@@ -1,0 +1,23 @@
+/* flow-mock 共通スタイル（ワイヤーフレーム）
+   見出し＝左線つきの地の文（ボタンと見分けるためカプセル形にしない）
+   ボタン＝紺色の塗りカプセル（本物のリンクだけこの形） */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: sans-serif; background: #f2f2f2; color: #222; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+.pagetag { font-size: 12px; color: #666; border: 1px solid #bbb; background: #fff; display: inline-block; padding: 2px 8px; }
+h1 { font-size: 24px; border-left: 8px solid #333; padding-left: 10px; margin: 14px 0 10px; }
+h2 { font-size: 19px; border-left: 6px solid #333; padding-left: 8px; margin: 26px 0 8px; }
+h3 { font-size: 16px; border-bottom: 2px solid #999; padding-bottom: 4px; margin: 18px 0 8px; }
+.catch { font-size: 20px; font-weight: bold; margin: 10px 0; }
+.box { border: 2px dashed #999; background: #fff; padding: 14px; margin: 10px 0; }
+.box .role { font-size: 12px; color: #666; }
+.free { border: 2px solid #b8860b; background: #fffbe8; padding: 14px; margin: 10px 0; font-weight: bold; }
+table.price { width: 100%; border-collapse: collapse; background: #fff; margin: 10px 0; }
+table.price td, table.price th { border: 1px solid #999; padding: 8px; text-align: left; }
+.btn { display: block; background: #1a3a5c; color: #fff; border-radius: 999px; padding: 14px 20px; text-align: center; text-decoration: none; font-weight: bold; margin: 10px 0; }
+.btn.sub { background: #fff; color: #1a3a5c; border: 2px solid #1a3a5c; }
+.step { border: 1px solid #999; background: #fff; padding: 10px 14px; margin: 8px 0; }
+.step b { margin-right: 8px; }
+nav.mocknav { margin-top: 36px; border-top: 2px solid #999; padding-top: 10px; font-size: 14px; line-height: 2; }
+nav.mocknav .navlabel { font-size: 12px; color: #666; }
+nav.mocknav a { color: #1a3a5c; margin-right: 10px; }
